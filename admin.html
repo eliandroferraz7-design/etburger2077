@@ -2662,9 +2662,10 @@ on conflict (code) do nothing;
       const base = basePrice(b.target) * b.qty;
       if (base > 0){
         if (b.mode === "price") t += base > b.value ? " · sem promoção custaria " + fmt(base) + " (cliente economiza " + fmt(base - b.value) + ", " + Math.round((1 - b.value / base) * 100) + "% OFF)" : " · ⚠️ o preço do conjunto precisa ser menor que " + fmt(base);
-        else t += " · de " + fmt(base) + " por " + fmt(base * (1 - b.value / 100));
+        else t += " · de " + fmt(base) + " por " + fmt(Math.max(1, Math.round(base * (1 - b.value / 100))));
       }
     } else if (b.mode === "price") t += " · confira se o preço fica abaixo da soma dos burgers escolhidos (o desconto só vale quando a soma passa do preço do conjunto)";
+    if (b.mode === "pct") t += " · o preço do conjunto é arredondado para reais inteiros";
     box.textContent = t;
   }
   function bundleResetForm(){
