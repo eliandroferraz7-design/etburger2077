@@ -704,6 +704,25 @@ details.fold[open]>summary::after{content:"−"}
       <div id="giftList"><p class="hint">Carregando promoções…</p></div>
     </section>
 
+    <section class="promo-box" id="bundleManager">
+      <h3>🛍️ Leve 2, 3 ou 4 burgers (combo livre de burgers)</h3>
+      <div class="hint">Crie promoções do tipo “leve 3 burgers por R$ 80” ou “na compra de 2 burgers, 15% OFF”, sem depender dos combos. O site aplica o desconto sozinho no carrinho, mostra quanto falta para ganhar e coloca na mensagem do WhatsApp. Burgers que já estão em promoção do dia e itens dentro de combos não entram na conta (para não somar descontos). Com preço fixo, os burgers mais baratos do carrinho formam o conjunto.</div>
+      <div class="cost-form">
+        <div class="wide"><label for="bundleName">Nome da promoção</label><input id="bundleName" maxlength="80" placeholder="Ex.: Trio Cósmico"></div>
+        <div><label for="bundleQty">Quantidade de burgers</label><input id="bundleQty" type="number" min="2" max="10" step="1" value="3"></div>
+        <div><label for="bundleTarget">Quais burgers contam</label><select id="bundleTarget"></select></div>
+        <div><label for="bundleMode">Tipo de desconto</label><select id="bundleMode"><option value="price">Preço fixo do conjunto (R$)</option><option value="pct">Percentual (%)</option></select></div>
+        <div><label for="bundleValue" id="bundleValueLabel">Preço do conjunto (R$)</label><input id="bundleValue" type="number" min="0.01" step="0.01" placeholder="Ex.: 80,00"></div>
+        <div><label for="bundleStart">Início (opcional)</label><input id="bundleStart" type="datetime-local"></div>
+        <div><label for="bundleEnd">Fim (opcional)</label><input id="bundleEnd" type="datetime-local"></div>
+        <div class="wide"><label class="check-row" style="margin-top:0"><input id="bundleRepeat" type="checkbox" checked> 🔁 Vale de novo a cada conjunto (6 burgers = 2 conjuntos de 3)</label></div>
+        <div class="wide"><label class="check-row" style="margin-top:0"><input id="bundleActive" type="checkbox" checked> ✅ Promoção ativa</label></div>
+        <div class="wide preview-box" id="bundlePreview"></div>
+        <div class="wide btn-row" style="margin-top:0"><button class="cost-btn" type="button" id="bundleSave">＋ Adicionar promoção</button><button class="refresh-btn" type="button" id="bundleCancel" style="display:none">Cancelar edição</button></div>
+      </div>
+      <div id="bundleList"><p class="hint">Carregando promoções…</p></div>
+    </section>
+
     <div class="save-bar">
       <button class="save-btn" id="savePromos">💾 Salvar promoções</button>
       <div class="save-msg" id="saveMsg" aria-live="polite"></div>
@@ -971,6 +990,7 @@ details.fold[open]>summary::after{content:"−"}
     syncCustomRegistry();
     renderCustomList();
     renderIngSelect();
+    if (typeof bundleFillTargets === "function") bundleFillTargets();
     if (customBurgers.length) loadFeaturedBurgerChoice();
   }
 
@@ -995,7 +1015,7 @@ details.fold[open]>summary::after{content:"−"}
     nbEl("nbTitle").textContent = "➕ Novo burger"; nbEl("nbSave").textContent = "💾 Salvar burger"; nbEl("nbCancel").style.display = "none";
   }
   async function afterBurgerChange(){
-    syncCustomRegistry(); renderCustomList(); renderIngSelect();
+    syncCustomRegistry(); renderCustomList(); renderIngSelect(); if (typeof bundleFillTargets === "function") bundleFillTargets();
     await loadStock().catch(() => {});
     loadPromos();
     if (customBurgers.length) loadFeaturedBurgerChoice();
@@ -2587,6 +2607,139 @@ on conflict (code) do nothing;
       if (!error && data && Array.isArray(data.value)) giftPromos = data.value;
     } catch(e){ console.warn("Promoções de brinde indisponíveis", e); }
     giftRender();
+  })();
+
+  // ======= LEVE 2, 3 OU 4 BURGERS (settings.bundle_promos) =======
+  // Formato: { id, name, qty, target:"any"|"tier:0|1|2"|<id do burger>, mode:"price"|"pct", value, repeat, startAt, endAt, active }
+  let bundlePromos = [];
+  let editingBundleId = null;
+  const bdEl = id => document.getElementById(id);
+  const BUNDLE_TIERS = { "tier:0": "Burgers clássicos (1x blend)", "tier:1": "Burgers duplos (2X BLEND)", "tier:2": "Burgers triplos (3X BLEND)" };
+  function bundleTargetLabel(t){ return t === "any" ? "Qualquer burger" : (BUNDLE_TIERS[t] || BURGER_LABEL[t] || t); }
+  function bundleFillTargets(){
+    const sel = bdEl("bundleTarget"); if (!sel) return;
+    const keep = sel.value;
+    sel.innerHTML = '<option value="any">Qualquer burger</option>' +
+      Object.entries(BUNDLE_TIERS).map(([k, v]) => '<option value="' + k + '">' + esc(v) + '</option>').join("") +
+      '<optgroup label="Um burger específico">' + CLASSIC_BURGERS.map(([id, l]) => '<option value="' + esc(id) + '">' + esc(l) + '</option>').join("") + '</optgroup>';
+    if (keep && [...sel.options].some(o => o.value === keep)) sel.value = keep;
+  }
+  function bundleIsLive(b, now = new Date()){
+    return b.active !== false && (!b.startAt || new Date(b.startAt) <= now) && (!b.endAt || new Date(b.endAt) >= now);
+  }
+  function bundleText(b){
+    const n = Number(b.qty) || 2;
+    const what = b.target === "any" ? "burgers" : (BUNDLE_TIERS[b.target] ? BUNDLE_TIERS[b.target].split(" (")[0].toLowerCase().replace("burgers ", "burgers ") : (BURGER_LABEL[b.target] || b.target));
+    return b.mode === "price" ? "Leve " + n + " " + what + " por " + fmt(b.value) : "Na compra de " + n + " " + what + ", " + Number(b.value) + "% OFF";
+  }
+  function bundleReadForm(){
+    const startRaw = bdEl("bundleStart").value, endRaw = bdEl("bundleEnd").value;
+    return {
+      id: editingBundleId || ("bundle_" + Date.now()),
+      name: bdEl("bundleName").value.trim(),
+      qty: Math.floor(Number(bdEl("bundleQty").value)),
+      target: bdEl("bundleTarget").value,
+      mode: bdEl("bundleMode").value,
+      value: Math.round(Number(bdEl("bundleValue").value) * 100) / 100,
+      repeat: bdEl("bundleRepeat").checked,
+      startAt: startRaw ? new Date(startRaw).toISOString() : null,
+      endAt: endRaw ? new Date(endRaw).toISOString() : null,
+      active: bdEl("bundleActive").checked
+    };
+  }
+  function bundleUpdateUI(){
+    const price = bdEl("bundleMode").value === "price";
+    bdEl("bundleValueLabel").textContent = price ? "Preço do conjunto (R$)" : "Desconto (%)";
+    bdEl("bundleValue").placeholder = price ? "Ex.: 80,00" : "Ex.: 15";
+    bdEl("bundleValue").step = price ? "0.01" : "1";
+    bdEl("bundleValue").max = price ? "" : "90";
+  }
+  function bundlePreview(){
+    const b = bundleReadForm(), box = bdEl("bundlePreview");
+    if (!(b.value > 0) || !(b.qty >= 2)){ box.textContent = "Preencha a quantidade e o valor para ver como a promoção aparece no site."; return; }
+    let t = "Como aparece no site: 🛍️ " + bundleText(b);
+    if (BURGER_LABEL[b.target]){
+      const base = basePrice(b.target) * b.qty;
+      if (base > 0){
+        if (b.mode === "price") t += base > b.value ? " · sem promoção custaria " + fmt(base) + " (cliente economiza " + fmt(base - b.value) + ", " + Math.round((1 - b.value / base) * 100) + "% OFF)" : " · ⚠️ o preço do conjunto precisa ser menor que " + fmt(base);
+        else t += " · de " + fmt(base) + " por " + fmt(base * (1 - b.value / 100));
+      }
+    } else if (b.mode === "price") t += " · confira se o preço fica abaixo da soma dos burgers escolhidos (o desconto só vale quando a soma passa do preço do conjunto)";
+    box.textContent = t;
+  }
+  function bundleResetForm(){
+    editingBundleId = null;
+    ["bundleName", "bundleValue", "bundleStart", "bundleEnd"].forEach(id => bdEl(id).value = "");
+    bdEl("bundleQty").value = "3"; bdEl("bundleTarget").value = "any"; bdEl("bundleMode").value = "price";
+    bdEl("bundleRepeat").checked = true; bdEl("bundleActive").checked = true;
+    bdEl("bundleSave").textContent = "＋ Adicionar promoção"; bdEl("bundleCancel").style.display = "none";
+    bundleUpdateUI(); bundlePreview();
+  }
+  function bundleEdit(id){
+    const b = bundlePromos.find(x => x.id === id); if (!b) return;
+    editingBundleId = id; bundleFillTargets();
+    bdEl("bundleName").value = b.name || ""; bdEl("bundleQty").value = b.qty; bdEl("bundleTarget").value = b.target || "any";
+    bdEl("bundleMode").value = b.mode === "pct" ? "pct" : "price"; bdEl("bundleValue").value = b.value;
+    bdEl("bundleRepeat").checked = b.repeat !== false; bdEl("bundleActive").checked = b.active !== false;
+    bdEl("bundleStart").value = b.startAt ? cpLocalInput(b.startAt) : ""; bdEl("bundleEnd").value = b.endAt ? cpLocalInput(b.endAt) : "";
+    bdEl("bundleSave").textContent = "Salvar alterações"; bdEl("bundleCancel").style.display = "";
+    bundleUpdateUI(); bundlePreview();
+    bdEl("bundleManager").scrollIntoView({ behavior: "smooth" });
+  }
+  function bundleRender(){
+    const host = bdEl("bundleList");
+    if (!bundlePromos.length){ host.innerHTML = '<p class="hint">Nenhuma promoção desse tipo ainda. Crie a primeira acima.</p>'; return; }
+    host.innerHTML = bundlePromos.map(b => {
+      const status = bundleIsLive(b) ? "ATIVA AGORA" : (b.active === false ? "PAUSADA" : "FORA DA VALIDADE");
+      const when = (b.startAt || b.endAt) ? " · " + (b.startAt ? "de " + new Date(b.startAt).toLocaleDateString("pt-BR") : "") + (b.endAt ? " até " + new Date(b.endAt).toLocaleDateString("pt-BR") : "") : "";
+      return `<div class="cost-row"><div style="display:flex;justify-content:space-between;gap:8px"><strong>🛍️ ${esc(b.name || bundleText(b))}</strong><span>${status}</span></div>
+        <div>${esc(bundleText(b))} · ${esc(bundleTargetLabel(b.target))}${b.repeat === false ? " · só 1 vez por pedido" : " · repete a cada conjunto"}${esc(when)}</div>
+        <div class="btn-row" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="mini-btn" type="button" data-bundle-toggle="${esc(b.id)}">${b.active === false ? "Ativar" : "Pausar"}</button>
+          <button class="mini-btn" type="button" data-bundle-edit="${esc(b.id)}">Editar</button>
+          <button class="mini-btn" type="button" data-bundle-delete="${esc(b.id)}">Excluir</button>
+        </div></div>`;
+    }).join("");
+    host.querySelectorAll("[data-bundle-edit]").forEach(x => x.onclick = () => bundleEdit(x.dataset.bundleEdit));
+    host.querySelectorAll("[data-bundle-toggle]").forEach(x => x.onclick = async () => {
+      const b = bundlePromos.find(y => y.id === x.dataset.bundleToggle); if (!b) return;
+      b.active = b.active === false; await bundlePersist();
+    });
+    host.querySelectorAll("[data-bundle-delete]").forEach(x => x.onclick = async () => {
+      if (!confirm("Excluir esta promoção?")) return;
+      bundlePromos = bundlePromos.filter(y => y.id !== x.dataset.bundleDelete);
+      if (editingBundleId === x.dataset.bundleDelete) bundleResetForm();
+      await bundlePersist();
+    });
+  }
+  async function bundlePersist(){
+    const box = bdEl("bundlePreview");
+    const { error } = await supabaseClient.from("settings").upsert({ key: "bundle_promos", value: bundlePromos, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    if (error){ box.textContent = "Não foi possível salvar. Confira a tabela settings e as permissões do Supabase."; return false; }
+    bundleRender(); box.textContent = "✅ Promoções salvas. O site atualiza sozinho em até 15 segundos.";
+    return true;
+  }
+  bdEl("bundleSave").onclick = async () => {
+    const b = bundleReadForm();
+    if (!b.name) return alert("Dê um nome para a promoção.");
+    if (!(b.qty >= 2 && b.qty <= 10)) return alert("A quantidade de burgers precisa estar entre 2 e 10.");
+    if (!(b.value > 0)) return alert("Informe o valor da promoção.");
+    if (b.mode === "pct" && b.value > 90) return alert("O desconto não pode passar de 90%.");
+    if (b.mode === "price" && BURGER_LABEL[b.target] && b.value >= basePrice(b.target) * b.qty) return alert("O preço do conjunto precisa ser menor que " + fmt(basePrice(b.target) * b.qty) + " (" + b.qty + " × " + fmt(basePrice(b.target)) + ").");
+    if (b.startAt && b.endAt && new Date(b.endAt) <= new Date(b.startAt)) return alert("O fim precisa ser depois do início.");
+    bundlePromos = editingBundleId ? bundlePromos.map(x => x.id === editingBundleId ? b : x) : [...bundlePromos, b];
+    if (await bundlePersist()){ bundleResetForm(); bdEl("bundlePreview").textContent = "✅ Promoção salva. O site atualiza sozinho em até 15 segundos."; }
+  };
+  bdEl("bundleCancel").onclick = bundleResetForm;
+  bdEl("bundleMode").addEventListener("change", () => { bundleUpdateUI(); bundlePreview(); });
+  ["bundleName", "bundleQty", "bundleTarget", "bundleValue"].forEach(id => bdEl(id).addEventListener("input", bundlePreview));
+  (async function initBundles(){
+    bundleFillTargets(); bundleUpdateUI(); bundlePreview();
+    try {
+      const { data, error } = await supabaseClient.from("settings").select("value").eq("key", "bundle_promos").maybeSingle();
+      if (!error && data && Array.isArray(data.value)) bundlePromos = data.value;
+    } catch(e){ console.warn("Promoções de leve-mais indisponíveis", e); }
+    bundleRender();
   })();
 
   // ======= CUPONS =======

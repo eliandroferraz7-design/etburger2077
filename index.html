@@ -676,6 +676,7 @@ body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel
       <div class="cpmsg" id="couponMsg" aria-live="polite"></div>
     </div>
     <div class="tr"><span>Subtotal</span><span id="dSub">R$ 0,00</span></div>
+    <div class="tr cp" id="dBdRow" style="display:none"><span id="dBdLbl">🛍️ Promoção</span><span id="dBdVal">- R$ 0,00</span></div>
     <div class="tr cp" id="dCpRow" style="display:none"><span id="dCpLbl">🎟️ Cupom</span><span id="dCpVal">- R$ 0,00</span></div>
     <div class="tr"><span>Entrega</span><span id="dDel">R$ 4,00</span></div>
     <div class="tr gr"><span>Total</span><b id="dTotal">R$ 0,00</b></div>
@@ -801,7 +802,7 @@ const comboSel=clone(COMBO_DEF);
 
 /* ================== ESTADO REMOTO (Supabase) ================== */
 let stock={},catalog={},remoteOpen=null,remoteSched=null,featured="auto",vis={combo:true,promos:true,best:true};
-let deliveryFee=4,promoCampaigns=[],giftPromos=[],customSig="";
+let deliveryFee=4,promoCampaigns=[],giftPromos=[],bundlePromos=[],customSig="";
 const isComboOff=k=>stock[COMBO_STOCK[k]]===false;
 function isSoldOut(id){
   if(stock[id]===false)return true;
@@ -858,7 +859,7 @@ function nextOpening(){
   return new Date(Date.now()+864e5);
 }
 
-const SETTING_KEYS=["featured_burger","spotlight_visibility","store_override","store_schedule","store_open","promos","custom_menu","promo_campaigns","gift_promos","delivery_fee"];
+const SETTING_KEYS=["featured_burger","spotlight_visibility","store_override","store_schedule","store_open","promos","custom_menu","promo_campaigns","gift_promos","bundle_promos","delivery_fee"];
 function applyCustomMenu(v){
   v=v||{};
   const list=(Array.isArray(v.burgers)?v.burgers:[]).filter(b=>b&&b.id&&b.name&&Number(b.price)>0&&!BUILTIN.has(String(b.id)));
@@ -891,11 +892,12 @@ async function loadRemote(){
       if(S.promos)promos=normPromos(S.promos);
       promoCampaigns=Array.isArray(S.promo_campaigns)?S.promo_campaigns:[];
       giftPromos=Array.isArray(S.gift_promos)?S.gift_promos:[];
+      bundlePromos=Array.isArray(S.bundle_promos)?S.bundle_promos:[];
     }
   }catch(e){console.warn("Falha ao carregar dados remotos",e);}
 }
 function applyPrices(){ALL().forEach(it=>{if(Object.prototype.hasOwnProperty.call(catalog,it.id))it.price=catalog[it.id];});}
-const stateSig=()=>JSON.stringify([stock,promos,catalog,remoteOpen,remoteSched,customSig,giftPromos,promoCampaigns,featured,vis,deliveryFee]);
+const stateSig=()=>JSON.stringify([stock,promos,catalog,remoteOpen,remoteSched,customSig,giftPromos,bundlePromos,promoCampaigns,featured,vis,deliveryFee]);
 
 /* ================== PROMOÇÕES ================== */
 function todaySched(){
@@ -1027,6 +1029,60 @@ function giftDrawerHtml(){
 const giftSeen={};
 function giftNotify(){giftStatus().forEach(s=>{const p=giftSeen[s.g.id]||0;if(s.qty>p)setTimeout(()=>toast("🎁 Brinde liberado: "+s.qty+"× "+giftName(s.g)),380);giftSeen[s.g.id]=s.qty;});}
 
+/* ================== LEVE 2/3/4 BURGERS (conjuntos) ================== */
+function bundleLive(b){
+  const now=Date.now(),t=b&&b.target;
+  return !!b&&b.active!==false&&Number(b.qty)>=2&&Number(b.value)>0&&(b.mode==="price"||b.mode==="pct")
+    &&(!b.startAt||new Date(b.startAt).getTime()<=now)&&(!b.endAt||new Date(b.endAt).getTime()>=now)
+    &&(!t||t==="any"||/^tier:[012]$/.test(t)||(!!allBurgers().find(x=>x.id===t)&&!isSoldOut(t)));
+}
+function bundleWhat(b){
+  const t=b.target;
+  if(!t||t==="any")return"burgers";
+  if(t==="tier:0")return"burgers clássicos";if(t==="tier:1")return"burgers duplos";if(t==="tier:2")return"burgers triplos";
+  return(allBurgers().find(x=>x.id===t)||{}).name||t;
+}
+function bundleText(b){
+  const n=Math.floor(Number(b.qty));
+  return b.mode==="price"?`Leve ${n} ${bundleWhat(b)} por ${fmt(b.value)}`:`Na compra de ${n} ${bundleWhat(b)}, ${pctN(b.value)}% OFF`;
+}
+function bundleMatches(b,u){const t=b.target;return !t||t==="any"||(/^tier:[012]$/.test(t)?tierOf(u.item)===Number(t.slice(5)):t===u.item.id);}
+/* Só entram burgers avulsos, sem promoção do dia (para não somar descontos). Fixo: os mais baratos formam o conjunto. */
+function bundleStatus(){
+  const live=bundlePromos.filter(bundleLive);if(!live.length)return[];
+  const ids=allBurgers();let pool=[];
+  cartItems().forEach(i=>{
+    if(i.comboKey||!Array.isArray(i.parts)||i.parts.length!==1)return;
+    const item=ids.find(b=>b.id===i.parts[0]);if(!item)return;
+    if((i.full||i.price)>i.price)return;
+    for(let k=0;k<i.qty;k++)pool.push({item,price:i.price});
+  });
+  return live.slice().sort((a,b)=>Number(b.qty)-Number(a.qty)).map(b=>{
+    const need=Math.floor(Number(b.qty)),repeat=b.repeat!==false;
+    const m=pool.filter(u=>bundleMatches(b,u)).sort((x,y)=>x.price-y.price);
+    const sets=m.length>=need?(repeat?Math.floor(m.length/need):1):0;
+    const used=m.slice(0,sets*need);let disc=0;
+    for(let k=0;k<sets;k++){
+      const sum=used.slice(k*need,(k+1)*need).reduce((a,u)=>a+u.price,0);
+      disc+=b.mode==="price"?Math.max(0,sum-Number(b.value)):Math.round(sum*pctN(b.value))/100;
+    }
+    disc=Math.round(disc*100)/100;
+    if(disc>0){const set=new Set(used);pool=pool.filter(u=>!set.has(u));}
+    const missing=m.length<need?need-m.length:(repeat&&m.length%need?need-(m.length%need):0);
+    return{b,n:m.length,sets,disc,missing};
+  });
+}
+const bundleTotal=()=>Math.round(bundleStatus().reduce((a,s)=>a+s.disc,0)*100)/100;
+const bundleNames=()=>bundleStatus().filter(s=>s.disc>0).map(s=>(s.sets>1?s.sets+"× ":"")+(s.b.name||bundleText(s.b))).join(" + ");
+function bundleDrawerHtml(){
+  let h="";
+  bundleStatus().forEach(s=>{
+    if(s.disc>0)h+=`<div class="dg on"><span>🛍️</span><div><b>Promoção aplicada!</b><br>${esc(s.b.name||bundleText(s.b))} — você economiza <b>${fmt(s.disc)}</b><small>${esc(bundleText(s.b))}</small></div></div>`;
+    if(s.missing>0&&s.n>0)h+=`<div class="dg hint"><span>🎯</span><div>Falta${s.missing>1?"m":""} <b>${s.missing}</b> ${esc(bundleWhat(s.b))} para: ${esc(bundleText(s.b))}</div></div>`;
+  });
+  return h;
+}
+
 /* ================== CARRINHO / CUPOM ================== */
 let cart={},appliedCoupon=null,upDismiss=false;
 const cartItems=()=>Object.values(cart).filter(i=>i.qty>0);
@@ -1052,9 +1108,9 @@ function couponCalc(sub,del){
   return r;
 }
 function orderTotals(){
-  const sub=subtotal(),del=curFee(),c=couponCalc(sub,del);
+  const sub=subtotal(),del=curFee(),bundle=Math.min(bundleTotal(),sub),c=couponCalc(sub-bundle,del);
   const discount=Math.round((c.items+c.delivery)*100)/100;
-  return{sub,del,discount,itemsDiscount:c.items,deliveryDiscount:c.delivery,total:Math.max(0,Math.round((sub+del-discount)*100)/100),note:c.note,valid:c.valid,promoWins:!!c.promoWins,coupon:c.valid?appliedCoupon:null};
+  return{sub,del,bundle,discount,itemsDiscount:c.items,deliveryDiscount:c.delivery,total:Math.max(0,Math.round((sub-bundle+del-discount)*100)/100),note:c.note,valid:c.valid,promoWins:!!c.promoWins,coupon:c.valid?appliedCoupon:null};
 }
 function setCpMsg(t,k){const el=$("#couponMsg");el.textContent=t||"";el.className="cpmsg"+(k?" "+k:"");}
 async function applyCoupon(){
@@ -1122,12 +1178,14 @@ function updateDrawer(){
   const body=$("#dBody"),bad=new Set(cartUnavailable()),es=Object.entries(cart).filter(([,i])=>i.qty>0);
   if(!es.length){upDismiss=false;body.innerHTML=`<div class="d-empty">Compartimento de carga vazio.<br>Volte ao cardápio e escolha o que vai ser abduzido 🛸</div>`;}
   else{
-    body.innerHTML=es.map(([id,i])=>`<div class="d-item"><div><div class="nm">${esc(i.name)}</div><div class="mt">${fmt(i.price)} cada</div>${bad.has(i.name)?`<div class="wn">⚠️ Indisponível no momento. Remova para enviar.</div>`:""}<div class="qty"><button type="button" class="qb" data-act="dec" data-id="${esc(id)}" aria-label="Diminuir">−</button><span class="qn">${i.qty}</span><button type="button" class="qb" data-act="inc" data-id="${esc(id)}" aria-label="Aumentar">+</button><button type="button" class="rm" data-id="${esc(id)}">remover</button></div></div><div class="pr">${fmt(i.price*i.qty)}</div></div>`).join("")+giftDrawerHtml()+upsellHtml();
+    body.innerHTML=es.map(([id,i])=>`<div class="d-item"><div><div class="nm">${esc(i.name)}</div><div class="mt">${fmt(i.price)} cada</div>${bad.has(i.name)?`<div class="wn">⚠️ Indisponível no momento. Remova para enviar.</div>`:""}<div class="qty"><button type="button" class="qb" data-act="dec" data-id="${esc(id)}" aria-label="Diminuir">−</button><span class="qn">${i.qty}</span><button type="button" class="qb" data-act="inc" data-id="${esc(id)}" aria-label="Aumentar">+</button><button type="button" class="rm" data-id="${esc(id)}">remover</button></div></div><div class="pr">${fmt(i.price*i.qty)}</div></div>`).join("")+giftDrawerHtml()+bundleDrawerHtml()+upsellHtml();
   }
   $("#deliveryType").options[0].textContent=`🚀 Delivery (${fmt(deliveryFee)})`;
   const t=orderTotals(),dp=t.del-t.deliveryDiscount;
   $("#dSub").textContent=fmt(t.sub);
   $("#dDel").textContent=dp>0?fmt(dp):(t.del>0?"Grátis":fmt(0));
+  const brow=$("#dBdRow");brow.style.display=t.bundle>0?"":"none";
+  if(t.bundle>0){$("#dBdLbl").textContent="🛍️ "+bundleNames();$("#dBdVal").textContent="- "+fmt(t.bundle);}
   const row=$("#dCpRow");row.style.display=t.itemsDiscount>0?"":"none";
   if(t.itemsDiscount>0){$("#dCpLbl").textContent="🎟️ Cupom "+appliedCoupon.code;$("#dCpVal").textContent="- "+fmt(t.itemsDiscount);}
   if(appliedCoupon){
@@ -1197,6 +1255,7 @@ function buildMessage(){
   });
   giftLines().forEach(g=>L.push(`🎁 ${g.qty}x ${g.name} — BRINDE (${g.promo})`));
   L.push("",`Subtotal: ${fmt(t.sub)}`);
+  if(t.bundle>0)L.push(`🛍️ Promo ${bundleNames()}: -${fmt(t.bundle)}`);
   if(t.itemsDiscount>0)L.push(`🎟️ Cupom ${t.coupon.code}: -${fmt(t.itemsDiscount)}`);
   if(type==="delivery")L.push(t.deliveryDiscount>0?`Entrega: Grátis 🎟️ (cupom ${t.coupon.code})`:`Entrega: ${fmt(t.del)}`);
   L.push(`*Total: ${fmt(t.total)}*`,"");
@@ -1228,7 +1287,7 @@ function sendOrder(){
   const phoneDigits=($("#customerPhone").value||"").replace(/\D/g,"");
   const base={customer_name:name,customer_address:type==="delivery"?address:null,delivery_type:type,
     items:cartItems().map(i=>({name:i.name,qty:i.qty,price:i.price})).concat(giftLines().map(g=>({name:"🎁 Brinde: "+g.name+" ("+g.promo+")",qty:g.qty,price:0}))),
-    subtotal:t.sub,delivery_fee:type==="delivery"?t.del:0,total:t.total,notes:("[Pagamento: "+paySummary()+"] "+$("#customerNotes").value.trim()).trim()};
+    subtotal:t.sub,delivery_fee:type==="delivery"?t.del:0,total:t.total,notes:("[Pagamento: "+paySummary()+"] "+(t.bundle>0?"[Promo: "+bundleNames()+" -"+fmt(t.bundle)+"] ":"")+$("#customerNotes").value.trim()).trim()};
   const full=Object.assign({},base,{coupon_code:t.coupon?t.coupon.code:null,discount:t.discount,customer_phone:phoneDigits||null});
   const legacy=Object.assign({},base,{notes:((t.coupon?"[Cupom "+t.coupon.code+": -"+fmt(t.discount)+"] ":"")+base.notes).trim()});
   logOrder(full,legacy);
@@ -1374,7 +1433,7 @@ function renderMenu(quiet){
   }else if(tab==="fritas"){html=fries.map(it=>simpleCard(it,FRIES,it.desc)).join("");}
   else{html=ds.map(it=>simpleCard(it,drinkSVG(it.id),"")).join("");}
   const gifts=giftPromos.filter(giftLive);
-  pills.innerHTML=pl+(tab==="classica"?gifts.map(g=>`<span class="pill">🎁 ${esc(giftText(g))}</span>`).join(""):"");
+  pills.innerHTML=pl+(tab==="classica"?bundlePromos.filter(bundleLive).map(b=>`<span class="pill">🛍️ ${esc(bundleText(b))}</span>`).join("")+gifts.map(g=>`<span class="pill">🎁 ${esc(giftText(g))}</span>`).join(""):"");
   grid.innerHTML=html||`<div class="empty">Nenhum item disponível no momento.</div>`;
   batchT.forEach(t=>t.kill());batchT=[];
   if(A&&!quiet){
@@ -1394,6 +1453,7 @@ function renderDeals(){
   const cards=[],t=todaySched();
   if(vis.combo)t.combos.filter(k=>COMBOS[k]&&comboActive(k)&&comboPromoFor(k)>0).forEach(k=>{const p=comboPrice(k);cards.push({kick:"🔥 COMBO DO DIA",title:COMBOS[k].label,desc:comboDesc(k),old:p.subtotal,now:p.discounted,pct:p.pct,go:"combos"});});
   if(vis.promos)promoBurgers().forEach(it=>{const ep=effectivePrice(it);cards.push({kick:"🍔 PROMOÇÃO DO DIA",title:it.name,desc:it.desc,old:ep.old,now:ep.price,pct:ep.pct,go:"classica"});});
+  bundlePromos.filter(bundleLive).forEach(b=>cards.push({kick:"🛍️ LEVE MAIS, PAGUE MENOS",title:b.name||bundleText(b),desc:bundleText(b),now:b.mode==="price"?Number(b.value):0,go:"classica"}));
   giftPromos.filter(giftLive).forEach(g=>cards.push({kick:"🎁 LEVE E GANHE",title:g.name||"Brinde da casa",desc:giftText(g),go:"classica"}));
   if(vis.best){
     const av=allBurgers().filter(i=>!isSoldOut(i.id)),best=(featured!=="auto"&&av.find(i=>i.id===featured))||av.find(i=>i.id==="roswell")||av[0];
