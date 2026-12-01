@@ -103,7 +103,7 @@ main{position:relative;z-index:1}
   box-shadow:0 -12px 70px rgba(232,169,58,.55),inset 0 28px 70px rgba(232,169,58,.28)}
 .planet::after{content:"";position:absolute;inset:0;border-radius:50%;
   background:radial-gradient(2px 2px at 30% 3%,#ffe6a0,transparent),radial-gradient(2px 2px at 41% 5%,#ffe6a0,transparent),radial-gradient(3px 3px at 52% 2.5%,#ffd36b,transparent),radial-gradient(2px 2px at 63% 4%,#ffe6a0,transparent),radial-gradient(2px 2px at 70% 6%,#ffd36b,transparent),radial-gradient(2px 2px at 36% 8%,#ffe6a0,transparent),radial-gradient(2px 2px at 58% 9%,#ffe6a0,transparent)}
-.hero-copy{position:relative;z-index:3;text-align:center;padding:96px 20px 70px;max-width:1180px}
+.hero-copy{position:relative;z-index:3;text-align:center;padding:96px 20px 104px;max-width:1180px}
 .badge{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--mustard);color:var(--mustard);font:600 11px 'Oswald',sans-serif;letter-spacing:3px;padding:6px 14px;border-radius:20px;margin-bottom:16px}
 .hero-logo{width:clamp(120px,19vw,210px);margin:0 auto 6px;filter:drop-shadow(4px 6px 0 rgba(0,0,0,.35))}
 @media (max-width:760px){.hero-logo{width:clamp(170px,50vw,240px)}}
@@ -486,7 +486,6 @@ body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel
         <div class="l-m" id="launchMsg">Os cozinheiros alienígenas estão abastecendo a nave.</div>
         <div class="l-p" id="launchPromo"></div>
       </div>
-      <div class="badge">DELIVERY DIRETO &bull; PEÇA PELO WHATSAPP</div>
       <div class="hero-ctas">
         <a class="btn btn-p" href="#cardapio" data-scroll="#cardapio">🛸 Ver o cardápio</a>
         <a class="btn btn-s" id="heroWhats" href="#" target="_blank" rel="noopener">📲 Pedir no WhatsApp</a>
@@ -1661,7 +1660,6 @@ function playIntro(){
   const tl=gsap.timeline({defaults:{ease:"power4.out"}});
   tl.from(".hero-title .w",{yPercent:115,duration:1.1,stagger:.12},0)
     .from("#heroLogo",{scale:.5,rotation:-10,opacity:0,duration:1.1,ease:"back.out(1.6)"},0)
-    .from(".badge",{y:20,opacity:0,duration:.8},.6)
     .from(".hero-sub,.launch,.hero-ctas",{y:30,opacity:0,duration:.9,stagger:.12},.6)
     .from(".scroll-hint",{opacity:0,duration:.8},1.2);
 }
