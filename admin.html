@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ET BURGER 2077 | Painel administrativo</title>
+<title>ET BURGER 2077 | Command Center</title>
 <link rel="icon" type="image/png" href="./logo.png">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a1416">
@@ -506,6 +506,67 @@ details.fold[open]>summary::after{content:"−"}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+
+/* =====================================================================
+   ET COMMAND CENTER · navegação, busca e histórico
+   Camada visual aditiva: preserva os componentes e fluxos existentes.
+   ===================================================================== */
+.command-eyebrow{display:block;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:.18em;margin-bottom:4px}
+.app-header{position:relative;min-height:88px;background:linear-gradient(115deg,#142d32 0%,#102126 60%,#172d2b 100%);border-color:#35565a;box-shadow:0 14px 36px #0003}
+.app-header:after{content:"";position:absolute;right:0;top:0;width:28%;height:100%;pointer-events:none;background:linear-gradient(90deg,transparent,#f5b83a0a);border-radius:0 18px 18px 0}
+.header-tools{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0;z-index:1}
+.global-search{display:flex;align-items:center;gap:8px;width:min(330px,32vw);min-width:190px;min-height:42px;padding:0 10px;border:1px solid #42636a;border-radius:12px;background:#091719;color:var(--muted)}
+.global-search>span{font-size:22px;color:var(--accent);line-height:1}
+.global-search input{border:0!important;box-shadow:none!important;background:transparent!important;min-height:38px;padding:4px 0!important;font-size:12px!important}
+.global-search kbd{flex:none;padding:3px 6px;border:1px solid var(--line);border-radius:5px;font:10px 'Poppins',sans-serif;color:var(--muted)}
+#app{max-width:1440px;padding:20px 26px 50px 230px}
+.tabs{position:fixed;z-index:80;left:max(14px,calc((100vw - 1440px)/2 + 14px));top:142px;bottom:18px;width:190px;display:flex;flex-direction:column;gap:7px;padding:10px;background:rgba(13,29,32,.94);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 44px #0005;overflow:auto}
+.tabbtn{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:48px;padding:9px 12px;text-align:left;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:11px;font-size:13px}
+.tabbtn .ti{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:8px;background:#ffffff09;color:var(--accent);font-size:18px}
+.tabbtn .tl{display:inline}.tabbtn .ts{display:none}
+.tabbtn:hover{background:#ffffff08;color:var(--text);border-color:#315057}
+.tabbtn.active{background:linear-gradient(100deg,#f5b83a1e,#7fd35a0b);border-color:#9a792e;color:var(--accent)}
+.tabbtn.active .ti{background:var(--accent);color:#1b1405}
+.panel{min-width:0;animation:panel-in .22s ease-out}
+@keyframes panel-in{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:none}}
+.activity-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;padding:22px 24px;border:1px solid #42636a;border-radius:17px;background:linear-gradient(120deg,#183b3d,#11262b 68%,#2d291a)}
+.activity-hero h2{font:400 clamp(23px,3vw,32px) 'Alfa Slab One',Georgia,serif;color:var(--text);margin:4px 0}
+.activity-hero p{color:var(--muted);font-size:13px}
+.activity-live{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--green)}
+.activity-live i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.activity-tools{display:flex;align-items:end;gap:12px}
+.activity-tools>div{flex:1;min-width:0}.activity-tools label{display:block;margin-bottom:6px;font-size:12px;color:var(--muted);font-weight:600}
+.activity-tools button{width:auto;min-width:190px}
+.activity-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;margin-bottom:8px;padding:13px 15px;background:var(--surface);border:1px solid var(--line-soft);border-radius:13px}
+.activity-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#f5b83a16;color:var(--accent);font-size:17px}
+.activity-row strong{display:block;font-size:13px;color:var(--text)}
+.activity-row small{display:block;margin-top:3px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.activity-time{text-align:right;color:var(--muted);font-size:11px;white-space:nowrap}
+.activity-footnote{margin:12px 4px;color:var(--muted);font-size:11px}
+.search-results{position:fixed;z-index:300;top:88px;right:26px;width:min(440px,calc(100vw - 28px));max-height:60vh;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:14px;background:#102126;box-shadow:0 20px 60px #0009;display:none}
+.search-results.open{display:block}
+.search-result{display:flex;align-items:center;gap:10px;width:100%;padding:11px;border:0;border-radius:9px;background:transparent;text-align:left;color:var(--text)}
+.search-result:hover{background:#ffffff0c}.search-result span{color:var(--accent);font-size:16px}.search-empty{padding:14px;color:var(--muted);font-size:12px}
+@media(min-width:1100px){.overview-cards{grid-template-columns:repeat(4,minmax(0,1fr))}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px) and (min-width:760px){#app{padding-left:210px;padding-right:16px}.tabs{width:174px}.global-search{width:200px;min-width:150px}.app-header{gap:8px}.app-header img{width:48px;height:48px}}
+@media(max-width:759px){
+  #app{max-width:none;padding:12px 12px calc(90px + env(safe-area-inset-bottom,0px))}
+  .app-header{gap:9px;padding:10px 11px;min-height:72px;margin-bottom:12px;border-radius:14px}
+  .app-header img{width:44px;height:44px}.app-header h1{font-size:18px}.app-header p{font-size:10px}.command-eyebrow{font-size:8px}
+  .header-tools{gap:6px}.global-search{width:42px;min-width:42px;height:40px;padding:0 9px;border-radius:11px}.global-search>span{font-size:20px}.global-search input,.global-search kbd{display:none}
+  #logoutBtn{min-height:36px;padding:5px 9px;font-size:11px}
+  .tabs{left:0;right:0;top:auto;bottom:0;width:auto;height:auto;max-height:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;padding:5px 3px calc(5px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--line);border-radius:0;background:rgba(8,20,22,.97);box-shadow:0 -10px 30px #0005;overflow:visible}
+  .tabbtn{display:flex;min-width:0;min-height:51px;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 1px;border:0;border-radius:9px;font-size:8px}
+  .tabbtn .ti{width:auto;height:auto;background:transparent!important;font-size:17px;line-height:1.1}
+  .tabbtn .tl{display:none}.tabbtn .ts{display:inline;font-size:8px;white-space:nowrap}
+  .tabbtn.active{background:#f5b83a16;color:var(--accent)}
+  .activity-hero{align-items:flex-start;flex-direction:column;padding:17px}.activity-live{font-size:9px}
+  .activity-tools{align-items:stretch;flex-direction:column}.activity-tools button{width:100%;min-width:0}
+  .activity-row{grid-template-columns:34px minmax(0,1fr);gap:9px;padding:11px}.activity-icon{width:32px;height:32px}.activity-time{grid-column:2;text-align:left}
+  .search-results{top:74px;right:10px}
+}
+@media(max-width:380px){.tabbtn .ts{font-size:7px}.tabbtn .ti{font-size:15px}.app-header h1{font-size:16px}}
+
 </style>
 <script src="https://unpkg.com/@supabase/supabase-js@2.45.0"></script>
 <style>.tbl-wrap{overflow-x:auto}.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid #363D48;text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl th{color:#AAB4C4;font-size:11px;letter-spacing:.06em}.tbl tr.tot td{font-weight:800;color:#F5C842}.tbl tr.muted td{color:#B7BEC9;font-style:italic}</style></head>
@@ -525,19 +586,26 @@ details.fold[open]>summary::after{content:"−"}
   <header class="app-header">
     <img src="./logo.png" alt="ET BURGER 2077">
     <div class="app-header-text">
-      <h1 class="headline">Painel <span>ET BURGER 2077</span></h1>
-      <p>Central de comando</p>
+      <span class="command-eyebrow">ET COMMAND CENTER · 2077</span>
+      <h1 class="headline">Painel <span>ET BURGER</span></h1>
+      <p>Central de comando da operação</p>
     </div>
-    <button type="button" id="logoutBtn" class="ghost-btn">Sair</button>
+    <div class="header-tools">
+      <label class="global-search" for="globalSearch"><span>⌕</span><input id="globalSearch" type="search" placeholder="Buscar no painel…" autocomplete="off"><kbd>Ctrl K</kbd></label>
+      <button type="button" id="logoutBtn" class="ghost-btn">Sair ↗</button>
+    </div>
   </header>
 
-  <div class="tabs">
-    <button class="tabbtn active" data-tab="overview"><span class="ti" aria-hidden="true">🛸</span><span class="tl">Visão geral</span><span class="ts">Geral</span></button>
-    <button class="tabbtn" data-tab="estoque"><span class="ti" aria-hidden="true">🍔</span><span class="tl">Cardápio</span><span class="ts">Cardápio</span></button>
-    <button class="tabbtn" data-tab="promo"><span class="ti" aria-hidden="true">🏷️</span><span class="tl">Promoções</span><span class="ts">Promoções</span></button>
-    <button class="tabbtn" data-tab="cupons"><span class="ti" aria-hidden="true">🎟️</span><span class="tl">Cupons</span><span class="ts">Cupons</span></button>
-    <button class="tabbtn" data-tab="settings"><span class="ti" aria-hidden="true">⚙️</span><span class="tl">Configurações</span><span class="ts">Ajustes</span></button>
-  </div>
+  <nav class="tabs" aria-label="Navegação principal">
+    <button class="tabbtn active" data-tab="overview" data-target=""><span class="ti" aria-hidden="true">⌂</span><span class="tl">Dashboard</span><span class="ts">Início</span></button>
+    <button class="tabbtn" data-tab="estoque"><span class="ti" aria-hidden="true">▦</span><span class="tl">Cardápio</span><span class="ts">Menu</span></button>
+    <button class="tabbtn" data-tab="promo"><span class="ti" aria-hidden="true">✳</span><span class="tl">Marketing</span><span class="ts">Marketing</span></button>
+    <button class="tabbtn" data-tab="cupons"><span class="ti" aria-hidden="true">◇</span><span class="tl">Cupons</span><span class="ts">Cupons</span></button>
+    <button class="tabbtn" data-tab="overview" data-target="ordersList"><span class="ti" aria-hidden="true">▤</span><span class="tl">Pedidos</span><span class="ts">Pedidos</span></button>
+    <button class="tabbtn" data-tab="overview" data-target="foldMargin"><span class="ti" aria-hidden="true">＄</span><span class="tl">Financeiro</span><span class="ts">Caixa</span></button>
+    <button class="tabbtn" data-tab="activity"><span class="ti" aria-hidden="true">◷</span><span class="tl">Atividade</span><span class="ts">Atividade</span></button>
+    <button class="tabbtn" data-tab="settings"><span class="ti" aria-hidden="true">⚙</span><span class="tl">Configurações</span><span class="ts">Ajustes</span></button>
+  </nav>
 
   <div class="panel" id="panel-cupons">
     <div class="overview-cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
@@ -736,6 +804,19 @@ details.fold[open]>summary::after{content:"−"}
     </details>
   </div>
 
+  <div class="panel" id="panel-activity">
+    <section class="activity-hero">
+      <div><span class="eyebrow">REGISTRO OPERACIONAL</span><h2>Histórico de atividade</h2><p>Rastreamento das ações realizadas no painel administrativo.</p></div>
+      <span class="activity-live"><i></i> REGISTRO NO SUPABASE</span>
+    </section>
+    <section class="admin-box activity-tools">
+      <div><label for="activityFilter">Filtrar histórico</label><input id="activityFilter" type="search" placeholder="Ex.: promoção, pedido, configuração…"></div>
+      <button type="button" class="refresh-btn" id="refreshActivity">↻ Atualizar histórico</button>
+    </section>
+    <div id="activityList"><div class="empty-msg">Carregando histórico de atividade…</div></div>
+    <p class="activity-footnote">O histórico começa a ser registrado após instalar a atualização. Ele não recupera ações anteriores.</p>
+  </div>
+
   <div class="panel active" id="panel-overview">
     <div class="kpi-top">
       <div class="seg" id="periodSeg" role="group" aria-label="Período">
@@ -916,6 +997,7 @@ details.fold[open]>summary::after{content:"−"}
     loadFeaturedBurgerChoice();
     loadSpotlightVisibility();
     loadOrders();
+    logAdminActivity("Entrou no painel administrativo", "Painel");
   }
 
   async function tryLogin(){
@@ -933,6 +1015,7 @@ details.fold[open]>summary::after{content:"−"}
   }
 
   document.getElementById("logoutBtn").onclick = async () => {
+    await logAdminActivity("Saiu do painel administrativo", "Painel");
     await supabaseClient.auth.signOut();
     location.reload();
   };
@@ -943,15 +1026,95 @@ details.fold[open]>summary::after{content:"−"}
     if (data && data.session) openApp();
   })();
 
-  // ======= TABS =======
-  document.querySelectorAll(".tabbtn").forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll(".tabbtn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
-      window.scrollTo({top:0});
-    };
+  // ======= NAVEGAÇÃO ET COMMAND CENTER =======
+  function navigatePanel(tab, target){
+    document.querySelectorAll(".tabbtn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab && (b.dataset.target || "") === (target || "")));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    const panel = document.getElementById("panel-" + tab);
+    if(panel) panel.classList.add("active");
+    if(target){
+      const el = document.getElementById(target);
+      if(el){
+        if(el.tagName === "DETAILS") el.open = true;
+        setTimeout(() => el.scrollIntoView({behavior:"smooth",block:"start"}), 60);
+      }
+    } else window.scrollTo({top:0,behavior:"smooth"});
+    const sr = document.getElementById("searchResults"); if(sr) sr.classList.remove("open");
+  }
+  document.querySelectorAll(".tabbtn").forEach(btn => btn.addEventListener("click", () => navigatePanel(btn.dataset.tab, btn.dataset.target || "")));
+
+  // ======= BUSCA GLOBAL / ATALHO CTRL+K =======
+  const globalSearch = document.getElementById("globalSearch");
+  const searchResults = document.createElement("div");
+  searchResults.id = "searchResults"; searchResults.className = "search-results"; searchResults.setAttribute("role","listbox");
+  document.body.appendChild(searchResults);
+  const searchDestinations = [
+    {label:"Dashboard",icon:"⌂",tab:"overview",target:""},
+    {label:"Cardápio e estoque",icon:"▦",tab:"estoque"},
+    {label:"Promoções e campanhas",icon:"✳",tab:"promo"},
+    {label:"Cupons de desconto",icon:"◇",tab:"cupons"},
+    {label:"Pedidos",icon:"▤",tab:"overview",target:"ordersList"},
+    {label:"Financeiro e margem",icon:"＄",tab:"overview",target:"foldMargin"},
+    {label:"Metas e comparativos",icon:"◎",tab:"overview",target:"goalsCard"},
+    {label:"Histórico de atividade",icon:"◷",tab:"activity"},
+    {label:"Configurações da loja",icon:"⚙",tab:"settings"}
+  ];
+  function renderGlobalSearch(){
+    const q = globalSearch.value.trim().toLocaleLowerCase("pt-BR");
+    if(!q){searchResults.classList.remove("open");return;}
+    const found = searchDestinations.filter(x => x.label.toLocaleLowerCase("pt-BR").includes(q));
+    searchResults.innerHTML = found.length ? found.map((x,i)=>`<button type="button" class="search-result" data-search-index="${i}"><span>${x.icon}</span>${esc(x.label)}</button>`).join("") : '<div class="search-empty">Nenhuma seção encontrada. Tente “pedidos”, “estoque” ou “cupons”.</div>';
+    searchResults.classList.add("open");
+    searchResults.querySelectorAll("[data-search-index]").forEach((b,i)=>b.addEventListener("click",()=>{const item=found[i];navigatePanel(item.tab,item.target||"");globalSearch.value="";searchResults.classList.remove("open");}));
+  }
+  globalSearch.addEventListener("input",renderGlobalSearch);
+  globalSearch.addEventListener("focus",renderGlobalSearch);
+  document.addEventListener("click",e=>{if(!e.target.closest(".global-search")&&!e.target.closest("#searchResults"))searchResults.classList.remove("open");});
+  document.addEventListener("keydown",e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();globalSearch.focus();globalSearch.select();}
+    if(e.key==="Escape"){searchResults.classList.remove("open");globalSearch.blur();}
+  });
+
+  // ======= HISTÓRICO DE ATIVIDADE (Supabase) =======
+  const activityIcons = {Pedidos:"▤",Cardápio:"▦",Marketing:"✳",Cupons:"◇",Financeiro:"＄",Configurações:"⚙",Painel:"◷"};
+  let activityRows = [];
+  async function logAdminActivity(action, section){
+    try{
+      const {data:{user}} = await supabaseClient.auth.getUser();
+      if(!user) return;
+      await supabaseClient.from("admin_activity").insert({action:String(action).slice(0,180),section:String(section||"Painel").slice(0,60)});
+    }catch(e){console.warn("Não foi possível registrar a atividade:",e);}
+  }
+  function renderActivity(){
+    const list=document.getElementById("activityList"), q=(document.getElementById("activityFilter").value||"").trim().toLocaleLowerCase("pt-BR");
+    const rows=activityRows.filter(r=>(String(r.action)+" "+String(r.section)).toLocaleLowerCase("pt-BR").includes(q));
+    if(!rows.length){list.innerHTML='<div class="empty-msg">'+(q?'Nenhum registro corresponde à busca.':'Nenhuma atividade registrada ainda. As próximas ações aparecerão aqui.')+'</div>';return;}
+    list.innerHTML=rows.map(r=>{
+      const d=new Date(r.created_at), date=d.toLocaleDateString("pt-BR"), time=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+      const icon=activityIcons[r.section]||activityIcons.Painel;
+      return `<article class="activity-row"><div class="activity-icon">${icon}</div><div><strong>${esc(r.action)}</strong><small>${esc(r.section)}</small></div><div class="activity-time">${date}<br>${time}</div></article>`;
+    }).join("");
+  }
+  async function loadActivity(){
+    const list=document.getElementById("activityList");list.innerHTML='<div class="empty-msg">Consultando o Supabase…</div>';
+    const {data,error}=await supabaseClient.from("admin_activity").select("id,action,section,created_at").order("created_at",{ascending:false}).limit(100);
+    if(error){list.innerHTML='<div class="empty-msg">Não foi possível carregar o histórico. Execute o SQL de atualização no Supabase e tente novamente.</div>';return;}
+    activityRows=data||[];renderActivity();
+  }
+  document.getElementById("activityFilter").addEventListener("input",renderActivity);
+  document.getElementById("refreshActivity").addEventListener("click",loadActivity);
+  document.querySelectorAll(".tabbtn").forEach(btn=>btn.addEventListener("click",()=>{
+    if(btn.dataset.tab==="activity") loadActivity();
+    const section=({overview:"Painel",estoque:"Cardápio",promo:"Marketing",cupons:"Cupons",settings:"Configurações"})[btn.dataset.tab]||((btn.dataset.target==="ordersList")?"Pedidos":(btn.dataset.target==="foldMargin"?"Financeiro":"Painel"));
+    logAdminActivity("Acessou: "+(btn.querySelector(".tl")?.textContent||btn.querySelector(".ts")?.textContent||section),section);
+  }));
+  document.getElementById("app").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b||b.classList.contains("tabbtn")||b.id==="logoutBtn"||b.id==="refreshActivity")return;
+    const label=(b.innerText||b.getAttribute("aria-label")||b.title||"").trim().replace(/\s+/g," ").slice(0,100);
+    if(!label)return;
+    const panel=document.querySelector(".panel.active");
+    const section=panel?.id==="panel-estoque"?"Cardápio":panel?.id==="panel-promo"?"Marketing":panel?.id==="panel-cupons"?"Cupons":panel?.id==="panel-settings"?"Configurações":panel?.id==="panel-activity"?"Atividade":"Painel";
+    logAdminActivity(label,section);
   });
 
   // ======= BURGERS CADASTRADOS PELO PAINEL (settings.custom_menu) =======
@@ -1568,6 +1731,21 @@ create trigger orders_coupon_use after insert on public.orders
 drop trigger if exists orders_coupon_unuse on public.orders;
 create trigger orders_coupon_unuse after delete on public.orders
   for each row execute function public.coupon_count_use();
+
+-- 6) Histórico de atividade do painel ET Burger
+create table if not exists public.admin_activity (
+  id bigint generated by default as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  action text not null,
+  section text not null default 'Painel',
+  created_at timestamptz not null default now()
+);
+create index if not exists admin_activity_created_at_idx on public.admin_activity(created_at desc);
+alter table public.admin_activity enable row level security;
+drop policy if exists "admin_activity_auth_select" on public.admin_activity;
+drop policy if exists "admin_activity_auth_insert" on public.admin_activity;
+create policy "admin_activity_auth_select" on public.admin_activity for select to authenticated using (user_id = auth.uid());
+create policy "admin_activity_auth_insert" on public.admin_activity for insert to authenticated with check (user_id = auth.uid());
 
 -- 5) Cupons de exemplo (criados DESLIGADOS: ative no painel, aba 🎟️ Cupons)
 insert into public.coupons (code, description, type, value, min_order, first_order_only, active) values
