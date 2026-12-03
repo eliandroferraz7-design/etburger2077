@@ -753,12 +753,12 @@ details.fold[open]>summary::after{content:"−"}
 
     <section class="promo-box" id="giftManager">
       <h3>🎁 Leve e ganhe (brindes)</h3>
-      <div class="hint">Crie promoções do tipo “na compra de 2 hambúrgueres, ganhe 1 refri mini”. O site mostra o aviso, libera o brinde sozinho no carrinho e coloca na mensagem do WhatsApp. Se o brinde estiver esgotado no estoque, a promoção some do site.</div>
+      <div class="hint">Escolha como recompensa qualquer hambúrguer já cadastrado no cardápio, sem duplicar produtos, ou continue oferecendo refrigerantes e acompanhamentos. O brinde é incluído automaticamente no carrinho por R$ 0,00 e identificado no WhatsApp. Se o produto estiver indisponível, a promoção não libera o brinde.</div>
       <div class="cost-form">
         <div class="wide"><label for="giftName">Nome da promoção</label><input id="giftName" maxlength="80" placeholder="Ex.: Leve 2, ganhe refri mini"></div>
         <div><label for="giftBuyQty">Na compra de (qtd)</label><input id="giftBuyQty" type="number" min="1" max="20" step="1" value="2"></div>
         <div><label for="giftTarget">Quais itens contam</label><select id="giftTarget"></select></div>
-        <div><label for="giftItem">Brinde</label><select id="giftItem"></select></div>
+        <div><label for="giftItem">Produto oferecido como brinde</label><select id="giftItem"></select></div>
         <div><label for="giftQty">Qtd do brinde</label><input id="giftQty" type="number" min="1" max="10" step="1" value="1"></div>
         <div class="wide"><label for="giftBadge">Texto no site (opcional)</label><input id="giftBadge" maxlength="90" placeholder="Em branco = texto automático"></div>
         <div><label for="giftStart">Início (opcional)</label><input id="giftStart" type="datetime-local"></div>
@@ -1141,6 +1141,8 @@ details.fold[open]>summary::after{content:"−"}
       CLASSIC_BURGERS.push([b.id, b.name]); BURGER_LABEL[b.id] = b.name; BURGER_DEFAULT_PRICE[b.id] = b.price; campaignBurgerNames[b.id] = b.name;
       if (sel) sel.insertAdjacentHTML("beforeend", '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>');
     });
+    // Atualiza o seletor de brindes depois de sincronizar os burgers cadastrados no cardápio.
+    if (typeof giftFillSelects === "function") giftFillSelects();
   }
 
   async function loadCustomMenu(){
@@ -2681,18 +2683,26 @@ on conflict (code) do nothing;
     fritas_p: "Batata Frita Pequena", fritas_m: "Batata Frita Média", fritas_g: "Batata Frita Grande"
   };
   const gEl = id => document.getElementById(id);
+  const giftItemLabel = id => campaignBurgerNames[id] || GIFT_ITEMS[id] || id;
   function giftIsLive(g, now = new Date()){
     return g.active !== false && (!g.startAt || new Date(g.startAt) <= now) && (!g.endAt || new Date(g.endAt) >= now);
   }
   function giftAutoText(g){
     const n = Number(g.buyQty) || 1, q = Number(g.giftQty) || 1;
     const what = g.target && g.target !== "any" ? (campaignBurgerNames[g.target] || g.target) : (n > 1 ? "hambúrgueres" : "hambúrguer");
-    return (g.repeat ? "A cada " + n : "Na compra de " + n) + " " + what + ", ganhe " + q + "× " + (GIFT_ITEMS[g.gift] || g.gift);
+    return (g.repeat ? "A cada " + n : "Na compra de " + n) + " " + what + ", ganhe " + q + "× " + giftItemLabel(g.gift);
   }
   function giftFillSelects(){
-    gEl("giftTarget").innerHTML = '<option value="any">Qualquer hambúrguer</option>' + Object.entries(campaignBurgerNames).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
-    gEl("giftItem").innerHTML = Object.entries(GIFT_ITEMS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
-    gEl("giftItem").value = "refri220";
+    const target = gEl("giftTarget"), item = gEl("giftItem");
+    if (!target || !item) return;
+    const oldTarget = target.value, oldGift = item.value;
+    const burgers = Object.entries(campaignBurgerNames);
+    target.innerHTML = '<option value="any">Qualquer hambúrguer</option>' + burgers.map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("");
+    item.innerHTML = '<optgroup label="Hambúrgueres cadastrados">' + burgers.map(([k, v]) => `<option value="${esc(k)}">🍔 ${esc(v)}</option>`).join("") + '</optgroup>' +
+      '<optgroup label="Refrigerantes e acompanhamentos">' + Object.entries(GIFT_ITEMS).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("") + '</optgroup>';
+    if ([...target.options].some(o => o.value === oldTarget)) target.value = oldTarget;
+    if ([...item.options].some(o => o.value === oldGift)) item.value = oldGift;
+    else item.value = "refri220";
   }
   function giftReadForm(){
     const startRaw = gEl("giftStart").value, endRaw = gEl("giftEnd").value;

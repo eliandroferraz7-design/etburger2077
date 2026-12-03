@@ -430,6 +430,8 @@ body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel
 @media (prefers-reduced-motion:reduce){
   .cur{display:none!important}
 }
+.gift-cart-item{border:1px dashed var(--mustard);background:rgba(232,169,58,.07)}
+.gift-cart-item .nm b,.gift-free-label{color:var(--mustard);font-weight:800}
 </style>
 <script src="https://unpkg.com/@supabase/supabase-js@2.45.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -1028,7 +1030,7 @@ const giftLines=()=>giftStatus().filter(s=>s.qty>0).map(s=>({name:giftName(s.g),
 function giftDrawerHtml(){
   let h="";
   giftStatus().forEach(s=>{
-    if(s.qty>0)h+=`<div class="dg on"><span>🎁</span><div><b>Brinde liberado!</b><br>${s.qty}× ${esc(giftName(s.g))} — <b>GRÁTIS</b><small>${esc(s.g.name||giftText(s.g))}</small></div></div>`;
+    if(s.qty>0)h+=`<div class="d-item gift-cart-item"><div><div class="nm">🎁 ${esc(giftName(s.g))} <b>— BRINDE GRÁTIS</b></div><div class="mt">R$ 0,00 cada · ${esc(s.g.name||giftText(s.g))}</div><div class="qty"><span class="qn">Quantidade: ${s.qty}</span><span class="gift-free-label">100% grátis</span></div></div><div class="pr">R$ 0,00</div></div>`;
     if(s.missing>0){const w=giftWhat(s.g,s.missing);h+=`<div class="dg hint"><span>🎯</span><div>${s.units>0?`Falta${s.missing>1?"m":""} <b>${s.missing}</b> ${esc(w)} para ganhar`:`Adicione <b>${s.missing}</b> ${esc(w)} e ganhe`} ${Number(s.g.giftQty)}× ${esc(giftName(s.g))}</div></div>`;}
   });
   return h;
