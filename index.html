@@ -914,6 +914,7 @@ async function loadRemote(){
   if(!sb)return;
   try{
     const [st,se,ad]=await Promise.all([sb.from("stock").select("*"),sb.from("settings").select("key,value").in("key",SETTING_KEYS),sb.from("addons").select("*").order("display_order")]);
+    if(ad.error)console.warn("[adicionais] não foi possível ler a tabela addons:",ad.error.code,ad.error.message);
     addons=(!ad.error&&Array.isArray(ad.data))?ad.data.map(a=>({...a,selling_price:Number(a.selling_price)||0,cost_price:Number(a.cost_price)||0,portion_quantity:Number(a.portion_quantity)||1,max_quantity:Math.max(1,Number(a.max_quantity)||3)})):[];
     if(!st.error&&st.data){stock={};catalog={};st.data.forEach(r=>{stock[r.item_id]=r.available;if(r.price!==null&&r.price!==undefined&&r.price!=="")catalog[r.item_id]=Number(r.price);});}
     if(!se.error&&se.data){
