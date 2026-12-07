@@ -661,6 +661,13 @@ details.fold[open]>summary::after{content:"−"}
       <div id="nbList"></div>
     </section>
 
+    <section class="promo-box" id="addonBox">
+      <h3>➕ Adicionais (Personalize seu burger)</h3>
+      <div class="hint">Itens extras que o cliente soma ao burger no site. Ajuste preço de venda, custo, porção e limite por burger. O <b>CMV</b> é custo ÷ preço de venda (meta de referência: 32% a 36%). Adicional desligado some do site.</div>
+      <div id="addonList"><div class="empty-msg">Carregando adicionais…</div></div>
+      <div id="addonMsg" class="save-msg" aria-live="polite"></div>
+    </section>
+
     <section class="promo-box" id="ingBox">
       <h3>✏️ Ingredientes dos burgers</h3>
       <div class="hint">Escolha um burger, ajuste os ingredientes e salve. O site atualiza em até ~15 segundos. “Restaurar padrão” volta ao texto original do cardápio.</div>
@@ -914,6 +921,9 @@ details.fold[open]>summary::after{content:"−"}
         <div class="pm-msg" id="pmMsg" aria-live="polite"></div>
       </div>
     </details>
+    <details class="fold" open id="foldAddons"><summary>➕ Adicionais vendidos</summary>
+      <div class="admin-box" style="margin-top:10px"><div id="addonReport"><div class="chart-empty">Aguardando pedidos do período…</div></div></div>
+    </details>
     <details class="fold" id="foldMonthly"><summary>🗓️ Histórico por mês</summary><div id="monthlyBox"><div class="empty-msg">Abra para carregar.</div></div></details>
     <details class="fold" open><summary>🧾 Pedidos</summary>
     <div id="ordersList"></div>
@@ -995,6 +1005,7 @@ details.fold[open]>summary::after{content:"−"}
     document.getElementById("app").style.display = "block";
     loadStoreToggle();
     loadDeliveryFeeSetting();
+    loadAddons();
     loadCustomMenu().catch(() => {}).then(() => loadStock()).catch(() => {}).then(loadPromos);
     loadFeaturedBurgerChoice();
     loadSpotlightVisibility();
@@ -2342,7 +2353,7 @@ on conflict (code) do nothing;
     (orders||[]).forEach(o => (Array.isArray(o.items) ? o.items : []).forEach(i => {
       const q = Math.max(0, Number(i.qty)||0); if(!q) return;
       const k = itemLabel(String(i.name||"Item")).replace(/\s*\((?:PROMO|Promo|promo)[^)]*\)\s*$/, "").trim() || "Item";
-      const r = by[k] || (by[k] = { q:0, v:0 }); r.q += q; r.v += q * Number(i.price||0);
+      const r = by[k] || (by[k] = { q:0, v:0 }); r.q += q; r.v += q * Number(i.base_price != null ? i.base_price : (i.price||0));
     }));
     const rows = Object.entries(by).sort((a,b) => b[1].q - a[1].q || b[1].v - a[1].v);
     if(!rows.length){ box.innerHTML = '<div class="empty-msg">Sem vendas neste período.</div>'; return; }
@@ -2382,7 +2393,7 @@ on conflict (code) do nothing;
     const head = ["Data","Hora","Cliente","Telefone","Tipo","Endereço","Itens","Pagamento","Total","Desconto","Cupom","Status","Observações","ID"];
     const rows = orders.slice().sort((a,b) => new Date(a.created_at) - new Date(b.created_at)).map(o => {
       const d = new Date(o.created_at);
-      return [d.toLocaleDateString("pt-BR",{timeZone:TZ}), d.toLocaleTimeString("pt-BR",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}), o.customer_name, o.customer_phone, o.delivery_type === "delivery" ? "Delivery" : "Retirada", o.customer_address, (o.items||[]).map(i => i.qty + "x " + i.name).join(" | "), paymentOf(o), num(o.total), num(o.discount), o.coupon_code, o.status || o.order_status || o.state || "", o.notes, o.id];
+      return [d.toLocaleDateString("pt-BR",{timeZone:TZ}), d.toLocaleTimeString("pt-BR",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}), o.customer_name, o.customer_phone, o.delivery_type === "delivery" ? "Delivery" : "Retirada", o.customer_address, (o.items||[]).map(i => i.qty + "x " + i.name + (i.addons && i.addons.length ? " (+ " + i.addons.map(a => a.qty + "x " + a.name).join(", ") + ")" : "")).join(" | "), paymentOf(o), num(o.total), num(o.discount), o.coupon_code, o.status || o.order_status || o.state || "", o.notes, o.id];
     });
     const csv = "\uFEFF" + [head, ...rows].map(r => r.map(q).join(";")).join("\r\n");
     const ymd = d => new Date(d.getTime() - 3*3600*1000).toISOString().slice(0,10);
@@ -2501,7 +2512,7 @@ on conflict (code) do nothing;
     renderExtraStats(data, total);
     renderKpis(data, period);
     loadGoals();
-    lastOrders = data; lastRange = [startDate, endDate]; renderRanking(data); renderMargins(data); loadYear(period === "day" ? false : true);
+    lastOrders = data; lastRange = [startDate, endDate]; renderRanking(data); renderMargins(data); renderAddonReport(data); loadYear(period === "day" ? false : true);
 
 
     if (data.length === 0){
@@ -2511,7 +2522,7 @@ on conflict (code) do nothing;
 
     wrap.innerHTML = data.map(o => {
       const hora = new Date(o.created_at).toLocaleString("pt-BR", { day:"2-digit",month:"2-digit",hour:"2-digit", minute:"2-digit", timeZone:"America/Santarem" });
-      const plainItems = (o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ");
+      const plainItems = (o.items || []).map(i => `${i.qty}x ${i.name}${i.addons && i.addons.length ? " (+ " + i.addons.map(a => a.qty + "x " + a.name).join(", ") + ")" : ""}`).join(", ");
       const itemsTxt = esc(plainItems);
       const fullText = `ET BURGER 2077 🛸\nPEDIDO\nCliente: ${o.customer_name || "Sem nome"}\nTelefone: ${o.customer_phone || "Não informado"}\nItens: ${plainItems}\nTotal: ${fmt(o.total)}${o.coupon_code ? ` (cupom ${o.coupon_code}: -${fmt(o.discount||0)})` : ""}\nTipo: ${o.delivery_type === "delivery" ? "Delivery" : "Retirada"}\nEndereço: ${o.customer_address || "Não informado"}\nObservações: ${o.notes || "Nenhuma"}\nData: ${hora}`;
       const safeText = esc(fullText);
@@ -3093,6 +3104,101 @@ on conflict (code) do nothing;
   document.querySelector('[data-tab="cupons"]').addEventListener("click", loadCoupons);
   cpUpdateTypeUI();
 
+
+  // ======= ADICIONAIS (tabela public.addons) =======
+  let addonRows = [];
+  const adMsg = (t, bad) => { const m = document.getElementById("addonMsg"); if (!m) return; m.textContent = t || ""; m.className = "save-msg " + (bad ? "bad" : "ok"); };
+  const adCmv = a => Number(a.selling_price) > 0 ? Number(a.cost_price) / Number(a.selling_price) * 100 : 0;
+  const adCmvCls = c => c <= 36 ? "hi" : c <= 45 ? "mid" : "lo";
+  function adPortion(a){ return a.portion_unit === "unidade" ? a.portion_quantity + " unidade" + (Number(a.portion_quantity) > 1 ? "s" : "") : a.portion_quantity + " " + a.portion_unit; }
+  function renderAddons(){
+    const box = document.getElementById("addonList"); if (!box) return;
+    if (!addonRows.length){ box.innerHTML = '<div class="empty-msg">Nenhum adicional encontrado.</div>'; return; }
+    box.innerHTML = addonRows.map(a => {
+      const c = adCmv(a);
+      return `<div class="stock-row" data-ad="${esc(a.id)}" style="flex-direction:column;align-items:stretch">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <div><div class="name">${esc(a.name)}</div><small style="color:var(--muted)">Porção padrão: ${esc(adPortion(a))}</small></div>
+          <div style="display:flex;align-items:center;gap:10px"><span class="pm-m ${adCmvCls(c)}" data-cmv>CMV ${c.toFixed(0)}%</span>
+          <label class="switch"><input type="checkbox" data-ad-av ${a.is_available ? "checked" : ""} aria-label="Disponível: ${esc(a.name)}"><span class="slider"></span></label></div>
+        </div>
+        <div class="cost-form" style="margin:10px 0 6px;grid-template-columns:repeat(4,minmax(0,1fr))">
+          <div><label>Preço venda (R$)</label><input type="number" min="0" step="0.01" data-f="selling_price" value="${Number(a.selling_price)}"></div>
+          <div><label>Custo (R$)</label><input type="number" min="0" step="0.01" data-f="cost_price" value="${Number(a.cost_price)}"></div>
+          <div><label>Porção (${esc(a.portion_unit)})</label><input type="number" min="0.01" step="0.01" data-f="portion_quantity" value="${Number(a.portion_quantity)}"></div>
+          <div><label>Máx. por burger</label><input type="number" min="1" step="1" data-f="max_quantity" value="${Number(a.max_quantity)}"></div>
+        </div>
+        <div class="hint" data-warn style="margin:0 0 8px;color:var(--danger);display:${c > 36 ? "block" : "none"}">⚠️ CMV acima da meta de 36%.</div>
+        <button type="button" class="price-save" data-ad-save>Salvar</button>
+      </div>`;
+    }).join("");
+  }
+  async function loadAddons(){
+    const box = document.getElementById("addonList"); if (!box) return;
+    const { data, error } = await supabaseClient.from("addons").select("*").order("display_order");
+    if (error){ box.innerHTML = '<div class="empty-msg">⚙️ A tabela de adicionais ainda não existe no Supabase.<br><small>Rode o arquivo <b>etapa1_precos_e_adicionais.sql</b> no SQL Editor e recarregue.</small></div>'; return; }
+    addonRows = data || []; renderAddons();
+  }
+  async function saveAddon(id, patch){
+    const { error } = await supabaseClient.from("addons").update(Object.assign({}, patch, { updated_at: new Date().toISOString() })).eq("id", id);
+    if (error){ adMsg("Não foi possível salvar: " + error.message, true); return false; }
+    const r = addonRows.find(x => x.id === id); if (r) Object.assign(r, patch);
+    return true;
+  }
+  document.getElementById("addonList").addEventListener("input", e => {
+    const row = e.target.closest("[data-ad]"); if (!row) return;
+    const sel = Number(row.querySelector('[data-f="selling_price"]').value), cost = Number(row.querySelector('[data-f="cost_price"]').value);
+    const c = sel > 0 ? cost / sel * 100 : 0, badge = row.querySelector("[data-cmv]");
+    badge.textContent = "CMV " + c.toFixed(0) + "%"; badge.className = "pm-m " + adCmvCls(c);
+    row.querySelector("[data-warn]").style.display = c > 36 ? "block" : "none";
+  });
+  document.getElementById("addonList").addEventListener("change", async e => {
+    const cb = e.target.closest("[data-ad-av]"); if (!cb) return;
+    const id = cb.closest("[data-ad]").dataset.ad, want = cb.checked;
+    if (!(await saveAddon(id, { is_available: want }))) cb.checked = !want; else adMsg(want ? "Adicional liberado." : "Adicional desligado.");
+  });
+  document.getElementById("addonList").addEventListener("click", async e => {
+    const btn = e.target.closest("[data-ad-save]"); if (!btn) return;
+    const row = btn.closest("[data-ad]"), g = f => Number(row.querySelector('[data-f="' + f + '"]').value);
+    const patch = { selling_price: Math.round(g("selling_price") * 100) / 100, cost_price: Math.round(g("cost_price") * 100) / 100, portion_quantity: g("portion_quantity"), max_quantity: Math.floor(g("max_quantity")) };
+    if (!(patch.selling_price >= 0) || !(patch.cost_price >= 0) || !(patch.portion_quantity > 0) || !(patch.max_quantity >= 1)){ adMsg("Confira os valores: preço e custo não podem ser negativos, porção maior que zero e limite de 1 ou mais.", true); return; }
+    btn.disabled = true;
+    const ok = await saveAddon(row.dataset.ad, patch);
+    btn.disabled = false;
+    if (ok){ adMsg("✅ Adicional salvo. O site atualiza em até ~15 segundos."); renderAddons(); btn.textContent = "Salvo ✓"; }
+  });
+
+  // Relatório: quantidade, faturamento, custo, margem e CMV dos adicionais vendidos no período
+  async function renderAddonReport(orders){
+    const box = document.getElementById("addonReport"); if (!box) return;
+    await pmLoad();
+    const by = {}, pers = { q: 0, rev: 0, addCost: 0, recipeCost: 0, missing: 0 };
+    (orders || []).forEach(o => (Array.isArray(o.items) ? o.items : []).forEach(i => {
+      if (!Array.isArray(i.addons) || !i.addons.length) return;
+      const uq = Math.max(0, Number(i.qty) || 0); if (!uq) return;
+      pers.q += uq; pers.rev += uq * Number(i.price || 0);
+      i.addons.forEach(a => {
+        const q = uq * Math.max(0, Number(a.qty) || 0), r = by[a.name] || (by[a.name] = { q: 0, v: 0, c: 0 });
+        r.q += q; r.v += q * Number(a.price || 0); r.c += q * Number(a.cost || 0); pers.addCost += q * Number(a.cost || 0);
+      });
+      const label = String(i.name || "").replace(/\s*\((?:PROMO|Promo|promo)[^)]*\)\s*$/, "").trim(), cc = pmCostOf(label);
+      if (cc) pers.recipeCost += uq * cc.c; else pers.missing += uq;
+    }));
+    const rows = Object.entries(by).sort((a, b) => b[1].v - a[1].v);
+    if (!rows.length){ box.innerHTML = '<div class="chart-empty">Nenhum adicional vendido neste período.</div>'; return; }
+    const tq = rows.reduce((s, [, r]) => s + r.q, 0), tv = rows.reduce((s, [, r]) => s + r.v, 0), tc = rows.reduce((s, [, r]) => s + r.c, 0);
+    const cmvCls = c => c <= 36 ? "hi" : c <= 45 ? "mid" : "lo";
+    const persCmv = pers.missing === 0 && pers.rev > 0 ? (pers.recipeCost + pers.addCost) / pers.rev * 100 : null;
+    box.innerHTML = '<div class="pm-sum">' +
+      '<div class="gl-box"><div class="k">FATURAMENTO DE ADICIONAIS</div><div class="v">' + fmt(tv) + '</div><div class="s">' + tq + ' adicional(is) vendido(s).</div></div>' +
+      '<div class="gl-box"><div class="k">MARGEM DE CONTRIBUIÇÃO</div><div class="v">' + fmt(tv - tc) + '</div><div class="s">Preço de venda menos custo dos adicionais.</div></div>' +
+      '<div class="gl-box"><div class="k">CMV DOS BURGERS PERSONALIZADOS</div><div class="v">' + (persCmv === null ? "—" : persCmv.toFixed(0) + "%") + '</div><div class="s">' + (persCmv === null ? "Informe o custo dos lanches (tabela de lucro e margem) para calcular." : pers.q + " burger(s) personalizado(s) · meta de referência 32% a 36%.") + '</div></div></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><tr><th>ADICIONAL</th><th>QTD</th><th>FATURAMENTO</th><th>CUSTO</th><th>MARGEM</th><th>CMV</th></tr>' +
+      rows.map(([k, r]) => { const c = r.v > 0 ? r.c / r.v * 100 : 0; return '<tr><td>' + esc(k) + '</td><td>' + r.q + '</td><td>' + fmt(r.v) + '</td><td>' + fmt(r.c) + '</td><td><b>' + fmt(r.v - r.c) + '</b></td><td><span class="pm-m ' + cmvCls(c) + '">' + c.toFixed(0) + '%</span></td></tr>'; }).join("") +
+      '<tr class="tot"><td>TOTAL</td><td>' + tq + '</td><td>' + fmt(tv) + '</td><td>' + fmt(tc) + '</td><td>' + fmt(tv - tc) + '</td><td>' + (tv > 0 ? (tc / tv * 100).toFixed(0) : 0) + '%</td></tr></table></div>' +
+      '<small style="display:block;margin-top:8px;color:var(--muted)">Custos gravados no momento de cada venda: mudar o preço ou custo hoje não altera pedidos antigos. Não inclui embalagem nem taxas.</small>';
+  }
+
   // ======= LUCRO E MARGEM POR LANCHE =======
   let pmCosts = {}, pmRecipe = {}, pmLoaded = false, pmOrders = [];
   const pmNorm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -3156,7 +3262,7 @@ on conflict (code) do nothing;
     pmOrders.forEach(o => (Array.isArray(o.items) ? o.items : []).forEach(i => {
       const q = Math.max(0, Number(i.qty) || 0); if (!q) return;
       const k = itemLabel(String(i.name || "Item")).replace(/\s*\((?:PROMO|Promo|promo)[^)]*\)\s*$/, "").trim() || "Item";
-      const r = by[k] || (by[k] = { q: 0, v: 0 }); r.q += q; r.v += q * Number(i.price || 0);
+      const r = by[k] || (by[k] = { q: 0, v: 0 }); r.q += q; r.v += q * Number(i.base_price != null ? i.base_price : (i.price || 0));
     }));
     const rows = Object.entries(by).map(([k, r]) => {
       const cc = pmCostOf(k), price = r.v / r.q;

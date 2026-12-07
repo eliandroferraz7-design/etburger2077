@@ -432,6 +432,24 @@ body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel
 }
 .gift-cart-item{border:1px dashed var(--mustard);background:rgba(232,169,58,.07)}
 .gift-cart-item .nm b,.gift-free-label{color:var(--mustard);font-weight:800}
+.card-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.add.alt{background:transparent;color:var(--ink);box-shadow:3px 3px 0 var(--mustard)}
+.add.alt:hover{background:var(--mustard)}
+.pz-ov{position:fixed;inset:0;z-index:650;background:rgba(5,10,18,.7);opacity:0;pointer-events:none;transition:opacity .3s}
+.pz-ov.open{opacity:1;pointer-events:auto}
+.pz{position:fixed;left:50%;bottom:0;z-index:660;width:min(480px,100%);max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;background:#0c1826;border:3px solid var(--mustard);border-bottom:0;border-radius:20px 20px 0 0;color:var(--cream);transform:translate(-50%,105%);transition:transform .45s var(--ease)}
+.pz.open{transform:translate(-50%,0)}
+.pz .d-head{border-radius:17px 17px 0 0}
+.pz-body{padding:14px 20px;overflow-y:auto;overscroll-behavior:contain;flex:1}
+.pz-name{font:400 22px 'Alfa Slab One',cursive}
+.pz-base{font:500 13.5px 'Oswald',sans-serif;color:#9aa0b8;margin:2px 0 12px}
+.pz-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed rgba(237,225,200,.2)}
+.pz-row .nm{font:600 15px 'Oswald',sans-serif}
+.pz-row .mt{font-size:12.5px;color:#9aa0b8;margin-top:1px}
+.pz-row .pr{font:400 14px 'Alfa Slab One',cursive;color:var(--mustard)}
+.pz-row .qty{margin-top:0;flex:none}
+.pz-foot{padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px));border-top:2px solid rgba(237,225,200,.2)}
+.pz-foot .send{margin-top:10px}
 </style>
 <script src="https://unpkg.com/@supabase/supabase-js@2.45.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -693,6 +711,13 @@ body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel
   </div>
 </aside>
 
+<div class="pz-ov" id="pzOv"></div>
+<section class="pz" id="pz" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="pzTitle">
+  <div class="d-head"><h3 id="pzTitle">PERSONALIZE SEU BURGER</h3><button class="d-close" id="pzClose" type="button" aria-label="Fechar">&times;</button></div>
+  <div class="pz-body"><div class="pz-name" id="pzName"></div><div class="pz-base" id="pzBase"></div><div id="pzList"></div></div>
+  <div class="pz-foot"><div class="tr gr"><span>Total do burger</span><b id="pzTotal">R$ 0,00</b></div><button class="send" id="pzAdd" type="button">Adicionar ao pedido →</button></div>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -812,7 +837,7 @@ const COMBO_DEF={
 const comboSel=clone(COMBO_DEF);
 
 /* ================== ESTADO REMOTO (Supabase) ================== */
-let stock={},catalog={},remoteOpen=null,remoteSched=null,featured="auto",vis={combo:true,promos:true,best:true};
+let addons=[],stock={},catalog={},remoteOpen=null,remoteSched=null,featured="auto",vis={combo:true,promos:true,best:true};
 let deliveryFee=4,promoCampaigns=[],giftPromos=[],bundlePromos=[],customSig="";
 const isComboOff=k=>stock[COMBO_STOCK[k]]===false;
 function isSoldOut(id){
@@ -888,7 +913,8 @@ function applyCustomMenu(v){
 async function loadRemote(){
   if(!sb)return;
   try{
-    const [st,se]=await Promise.all([sb.from("stock").select("*"),sb.from("settings").select("key,value").in("key",SETTING_KEYS)]);
+    const [st,se,ad]=await Promise.all([sb.from("stock").select("*"),sb.from("settings").select("key,value").in("key",SETTING_KEYS),sb.from("addons").select("*").order("display_order")]);
+    addons=(!ad.error&&Array.isArray(ad.data))?ad.data.map(a=>({...a,selling_price:Number(a.selling_price)||0,cost_price:Number(a.cost_price)||0,portion_quantity:Number(a.portion_quantity)||1,max_quantity:Math.max(1,Number(a.max_quantity)||3)})):[];
     if(!st.error&&st.data){stock={};catalog={};st.data.forEach(r=>{stock[r.item_id]=r.available;if(r.price!==null&&r.price!==undefined&&r.price!=="")catalog[r.item_id]=Number(r.price);});}
     if(!se.error&&se.data){
       const S={};se.data.forEach(r=>S[r.key]=r.value);
@@ -908,7 +934,7 @@ async function loadRemote(){
   }catch(e){console.warn("Falha ao carregar dados remotos",e);}
 }
 function applyPrices(){ALL().forEach(it=>{if(Object.prototype.hasOwnProperty.call(catalog,it.id))it.price=catalog[it.id];});}
-const stateSig=()=>JSON.stringify([stock,promos,catalog,remoteOpen,remoteSched,customSig,giftPromos,bundlePromos,promoCampaigns,featured,vis,deliveryFee]);
+const stateSig=()=>JSON.stringify([addons,stock,promos,catalog,remoteOpen,remoteSched,customSig,giftPromos,bundlePromos,promoCampaigns,featured,vis,deliveryFee]);
 
 /* ================== PROMOÇÕES ================== */
 function todaySched(){
@@ -1065,6 +1091,7 @@ function bundleStatus(){
   cartItems().forEach(i=>{
     if(i.comboKey||!Array.isArray(i.parts)||i.parts.length!==1)return;
     const item=ids.find(b=>b.id===i.parts[0]);if(!item)return;
+    if(i.addons&&i.addons.length)return;
     if((i.full||i.price)>i.price)return;
     for(let k=0;k<i.qty;k++)pool.push({item,price:i.price});
   });
@@ -1159,7 +1186,47 @@ function addCombo(k,btn){
   cart[uid]={name:`${COMBOS[k].label}: ${parts.map(id=>getItem(id).name).join(" + ")}`,price:discounted,full,qty:1,parts,comboKey:k};
   updateCartUI();fly(btn);toast(COMBOS[k].label+" adicionado ao pedido");
 }
-function cartUnavailable(){return cartItems().filter(i=>(i.parts||[]).some(id=>isSoldOut(id))||(i.comboKey&&isComboOff(i.comboKey))).map(i=>i.name);}
+function cartUnavailable(){return cartItems().filter(i=>(i.parts||[]).some(id=>isSoldOut(id))||(i.comboKey&&isComboOff(i.comboKey))||(i.addons||[]).some(a=>!addonOk(a.id))).map(i=>i.name);}
+
+/* ================== ADICIONAIS (PERSONALIZE SEU BURGER) ================== */
+const addonList=()=>addons.filter(a=>a.is_available!==false&&a.selling_price>0);
+const addonOk=id=>{const a=addons.find(x=>x.id===id);return !!a&&a.is_available!==false;};
+const addonLine=i=>i.addons&&i.addons.length?`<div class="mt">+ ${i.addons.map(a=>a.qty+"× "+esc(a.name)).join(", ")}</div>`:"";
+let pzItem=null,pzSel={};
+const pzSum=()=>addonList().reduce((s,a)=>s+(pzSel[a.id]||0)*a.selling_price,0);
+function pzPortion(a){return a.portion_unit==="unidade"?`${a.portion_quantity} unidade${a.portion_quantity>1?"s":""}`:`${a.portion_quantity}${a.portion_unit}`;}
+function pzRender(){
+  if(!pzItem)return;
+  const ep=effectivePrice(pzItem);
+  $("#pzName").textContent=pzItem.name;
+  $("#pzBase").textContent=ep.pct?`Burger: ${fmt(ep.price)} (promoção do dia) · adicionais a preço cheio`:`Burger: ${fmt(ep.price)}`;
+  $("#pzList").innerHTML=addonList().map(a=>{const q=pzSel[a.id]||0;return`<div class="pz-row"><div><div class="nm">${esc(a.name)}</div><div class="mt">Porção: ${esc(pzPortion(a))} · <span class="pr">+ ${fmt(a.selling_price)}</span></div></div><div class="qty"><button type="button" class="qb" data-pz="dec" data-id="${esc(a.id)}" aria-label="Diminuir ${esc(a.name)}"${q?"":" disabled"}>−</button><span class="qn">${q}</span><button type="button" class="qb" data-pz="inc" data-id="${esc(a.id)}" aria-label="Aumentar ${esc(a.name)}"${q>=a.max_quantity?" disabled":""}>+</button></div></div>`;}).join("");
+  $("#pzTotal").textContent=fmt(ep.price+pzSum());
+}
+function openCustom(id){
+  const it=getItem(id);if(!it||isSoldOut(id)||!addonList().length)return;
+  pzItem=it;pzSel={};pzRender();
+  $("#pz").classList.add("open");$("#pzOv").classList.add("open");if(lenis)lenis.stop();
+}
+function closeCustom(){$("#pz").classList.remove("open");$("#pzOv").classList.remove("open");pzItem=null;if(lenis&&!drawerOpen)lenis.start();}
+function addCustom(btn){
+  const it=pzItem;if(!it)return;
+  const ads=addonList().filter(a=>pzSel[a.id]>0).map(a=>({id:a.id,name:a.name,qty:pzSel[a.id],price:a.selling_price,cost:a.cost_price}));
+  if(!ads.length){const id=it.id;closeCustom();addItem(id,btn);return;}
+  const ep=effectivePrice(it),sum=Math.round(ads.reduce((s,a)=>s+a.qty*a.price,0)*100)/100;
+  const key=`${it.id}@${ep.price}+`+ads.map(a=>a.id+":"+a.qty).join("+");
+  if(!cart[key])cart[key]={name:ep.pct?`${it.name} (PROMO ${ep.pct}% OFF)`:it.name,price:ep.price+sum,full:(ep.old||it.price)+sum,qty:0,parts:[it.id],addons:ads,addonSum:sum};
+  cart[key].qty++;
+  closeCustom();updateCartUI();fly(btn);toast(it.name+" personalizado e abduzido 🛸");
+}
+$("#pzList").addEventListener("click",e=>{
+  const b=e.target.closest("[data-pz]");if(!b||!pzItem)return;
+  const a=addons.find(x=>x.id===b.dataset.id);if(!a)return;
+  const q=pzSel[a.id]||0;pzSel[a.id]=clamp(q+(b.dataset.pz==="inc"?1:-1),0,a.max_quantity);pzRender();
+});
+$("#pzAdd").onclick=e=>addCustom(e.currentTarget);
+$("#pzClose").onclick=closeCustom;$("#pzOv").onclick=closeCustom;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pzItem)closeCustom();});
 
 const bar=$("#cartbar");
 let prevQty=0;
@@ -1189,7 +1256,7 @@ function updateDrawer(){
   const body=$("#dBody"),bad=new Set(cartUnavailable()),es=Object.entries(cart).filter(([,i])=>i.qty>0);
   if(!es.length){upDismiss=false;body.innerHTML=`<div class="d-empty">Compartimento de carga vazio.<br>Volte ao cardápio e escolha o que vai ser abduzido 🛸</div>`;}
   else{
-    body.innerHTML=es.map(([id,i])=>`<div class="d-item"><div><div class="nm">${esc(i.name)}</div><div class="mt">${fmt(i.price)} cada</div>${bad.has(i.name)?`<div class="wn">⚠️ Indisponível no momento. Remova para enviar.</div>`:""}<div class="qty"><button type="button" class="qb" data-act="dec" data-id="${esc(id)}" aria-label="Diminuir">−</button><span class="qn">${i.qty}</span><button type="button" class="qb" data-act="inc" data-id="${esc(id)}" aria-label="Aumentar">+</button><button type="button" class="rm" data-id="${esc(id)}">remover</button></div></div><div class="pr">${fmt(i.price*i.qty)}</div></div>`).join("")+giftDrawerHtml()+bundleDrawerHtml()+upsellHtml();
+    body.innerHTML=es.map(([id,i])=>`<div class="d-item"><div><div class="nm">${esc(i.name)}</div>${addonLine(i)}<div class="mt">${fmt(i.price)} cada</div>${bad.has(i.name)?`<div class="wn">⚠️ Indisponível no momento. Remova para enviar.</div>`:""}<div class="qty"><button type="button" class="qb" data-act="dec" data-id="${esc(id)}" aria-label="Diminuir">−</button><span class="qn">${i.qty}</span><button type="button" class="qb" data-act="inc" data-id="${esc(id)}" aria-label="Aumentar">+</button><button type="button" class="rm" data-id="${esc(id)}">remover</button></div></div><div class="pr">${fmt(i.price*i.qty)}</div></div>`).join("")+giftDrawerHtml()+bundleDrawerHtml()+upsellHtml();
   }
   $("#deliveryType").options[0].textContent=`🚀 Delivery (${fmt(deliveryFee)})`;
   const t=orderTotals(),dp=t.del-t.deliveryDiscount;
@@ -1262,6 +1329,7 @@ function buildMessage(){
   const L=["*PEDIDO — ETBURGER2K77 🇧🇷* 🍔",""];
   items.forEach(i=>{
     L.push(`▶ ${i.qty}x ${i.comboKey?i.name.split(":")[0]:itemLabel(i)} — ${fmt(i.price*i.qty)}`);
+    if(i.addons&&i.addons.length)i.addons.forEach(a=>L.push(`   + ${a.qty}x ${a.name} (${fmt(a.price*a.qty)})`));
     if(i.comboKey&&Array.isArray(i.parts))i.parts.forEach(pid=>{const p=getItem(pid);if(p)L.push(`   • ${itemLabel(p)}`);});
   });
   giftLines().forEach(g=>L.push(`🎁 ${g.qty}x ${g.name} — BRINDE (${g.promo})`));
@@ -1297,7 +1365,7 @@ function sendOrder(){
   persistCustomer();
   const phoneDigits=($("#customerPhone").value||"").replace(/\D/g,"");
   const base={customer_name:name,customer_address:type==="delivery"?address:null,delivery_type:type,
-    items:cartItems().map(i=>({name:i.name,qty:i.qty,price:i.price})).concat(giftLines().map(g=>({name:"🎁 Brinde: "+g.name+" ("+g.promo+")",qty:g.qty,price:0}))),
+    items:cartItems().map(i=>Object.assign({name:i.name,qty:i.qty,price:i.price},i.addons&&i.addons.length?{base_price:Math.round((i.price-i.addonSum)*100)/100,addons:i.addons.map(a=>({id:a.id,name:a.name,qty:a.qty,price:a.price,cost:a.cost}))}:{})).concat(giftLines().map(g=>({name:"🎁 Brinde: "+g.name+" ("+g.promo+")",qty:g.qty,price:0}))),
     subtotal:t.sub,delivery_fee:type==="delivery"?t.del:0,total:t.total,notes:("[Pagamento: "+paySummary()+"] "+(t.bundle>0?"[Promo: "+bundleNames()+" -"+fmt(t.bundle)+"] ":"")+$("#customerNotes").value.trim()).trim()};
   const full=Object.assign({},base,{coupon_code:t.coupon?t.coupon.code:null,discount:t.discount,customer_phone:phoneDigits||null});
   const legacy=Object.assign({},base,{notes:((t.coupon?"[Cupom "+t.coupon.code+": -"+fmt(t.discount)+"] ":"")+base.notes).trim()});
@@ -1399,7 +1467,7 @@ function burgerCard(it,n,tier){
       ${ep.pct?`<div class="dsc">🔥 promoção do dia · ${ep.pct}% OFF · economize ${fmt(ep.old-ep.price)}</div>`:""}
       <p>${esc(it.desc)}</p>
       ${it.tag?`<div class="tg2">${esc(it.tag)}</div>`:""}
-      <div class="card-foot">${priceHtml(ep,it)}<button class="add" type="button" data-add="${it.id}">+ Adicionar</button></div>
+      <div class="card-foot">${priceHtml(ep,it)}<div class="card-btns">${addonList().length?`<button class="add alt" type="button" data-custom="${it.id}">Personalizar</button>`:""}<button class="add" type="button" data-add="${it.id}">+ Adicionar</button></div></div>
     </div></article>`;
 }
 function simpleCard(it,art,desc){
@@ -1503,6 +1571,7 @@ function scrollToEl(el,off){if(!el)return;if(lenis)lenis.scrollTo(el,{offset:off
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)setTab(b.dataset.tab);});
 const grid=$("#menuGrid");
 grid.addEventListener("click",e=>{
+  const cu=e.target.closest("[data-custom]");if(cu){openCustom(cu.dataset.custom);return;}
   const a=e.target.closest("[data-add]");if(a){addItem(a.dataset.add,a);return;}
   const c=e.target.closest("[data-combo-add]");if(c)addCombo(c.dataset.comboAdd,c);
 });
