@@ -450,6 +450,10 @@ body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel
 .pz-row .qty{margin-top:0;flex:none}
 .pz-foot{padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px));border-top:2px solid rgba(237,225,200,.2)}
 .pz-foot .send{margin-top:10px}
+.price{white-space:nowrap;flex:none}
+.card-foot{flex-wrap:wrap}
+.card-btns{flex:1 1 auto}
+@media (max-width:480px){.card-btns{gap:6px}.card-btns .add{padding:9px 13px;font-size:13.5px}}
 </style>
 <script src="https://unpkg.com/@supabase/supabase-js@2.45.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
