@@ -663,7 +663,8 @@ details.fold[open]>summary::after{content:"−"}
 
     <section class="promo-box" id="addonBox">
       <h3>➕ Adicionais (Personalize seu burger)</h3>
-      <div class="hint">Itens extras que o cliente soma ao burger no site. Ajuste preço de venda, custo, porção e limite por burger. O <b>CMV</b> é custo ÷ preço de venda (meta de referência: 32% a 36%). Adicional desligado some do site.</div>
+      <div class="hint">Itens extras que o cliente soma ao burger no site. Ajuste preço de venda, custo e limite por burger. O <b>CMV</b> é custo ÷ preço de venda (meta de referência: 32% a 36%). Adicional desligado some do site.</div>
+      <label class="check-row" style="margin:0 0 12px"><input type="checkbox" id="addonsEnabled"> 🌐 Mostrar adicionais no site (botão “Personalizar”)</label>
       <div id="addonList"><div class="empty-msg">Carregando adicionais…</div></div>
       <div id="addonMsg" class="save-msg" aria-live="polite"></div>
     </section>
@@ -3110,7 +3111,6 @@ on conflict (code) do nothing;
   const adMsg = (t, bad) => { const m = document.getElementById("addonMsg"); if (!m) return; m.textContent = t || ""; m.className = "save-msg " + (bad ? "bad" : "ok"); };
   const adCmv = a => Number(a.selling_price) > 0 ? Number(a.cost_price) / Number(a.selling_price) * 100 : 0;
   const adCmvCls = c => c <= 36 ? "hi" : c <= 45 ? "mid" : "lo";
-  function adPortion(a){ return a.portion_unit === "unidade" ? a.portion_quantity + " unidade" + (Number(a.portion_quantity) > 1 ? "s" : "") : a.portion_quantity + " " + a.portion_unit; }
   function renderAddons(){
     const box = document.getElementById("addonList"); if (!box) return;
     if (!addonRows.length){ box.innerHTML = '<div class="empty-msg">Nenhum adicional encontrado.</div>'; return; }
@@ -3118,15 +3118,14 @@ on conflict (code) do nothing;
       const c = adCmv(a);
       return `<div class="stock-row" data-ad="${esc(a.id)}" style="flex-direction:column;align-items:stretch">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-          <div><div class="name">${esc(a.name)}</div><small style="color:var(--muted)">Porção padrão: ${esc(adPortion(a))}</small></div>
+          <div><div class="name">${esc(a.name)}</div></div>
           <div style="display:flex;align-items:center;gap:10px"><span class="pm-m ${adCmvCls(c)}" data-cmv>CMV ${c.toFixed(0)}%</span>
           <label class="switch"><input type="checkbox" data-ad-av ${a.is_available ? "checked" : ""} aria-label="Disponível: ${esc(a.name)}"><span class="slider"></span></label></div>
         </div>
-        <div class="cost-form" style="margin:10px 0 6px;grid-template-columns:repeat(4,minmax(0,1fr))">
+        <div class="cost-form" style="margin:10px 0 6px;grid-template-columns:repeat(3,minmax(0,1fr))">
           <div><label>Preço venda (R$)</label><input type="number" min="0" step="0.01" data-f="selling_price" value="${Number(a.selling_price)}"></div>
           <div><label>Custo (R$)</label><input type="number" min="0" step="0.01" data-f="cost_price" value="${Number(a.cost_price)}"></div>
-          <div><label>Porção (${esc(a.portion_unit)})</label><input type="number" min="0.01" step="0.01" data-f="portion_quantity" value="${Number(a.portion_quantity)}"></div>
-          <div><label>Máx. por burger</label><input type="number" min="1" step="1" data-f="max_quantity" value="${Number(a.max_quantity)}"></div>
+                    <div><label>Máx. por burger</label><input type="number" min="1" step="1" data-f="max_quantity" value="${Number(a.max_quantity)}"></div>
         </div>
         <div class="hint" data-warn style="margin:0 0 8px;color:var(--danger);display:${c > 36 ? "block" : "none"}">⚠️ CMV acima da meta de 36%.</div>
         <button type="button" class="price-save" data-ad-save>Salvar</button>
@@ -3135,6 +3134,10 @@ on conflict (code) do nothing;
   }
   async function loadAddons(){
     const box = document.getElementById("addonList"); if (!box) return;
+    try {
+      const en = await supabaseClient.from("settings").select("value").eq("key", "addons_enabled").maybeSingle();
+      document.getElementById("addonsEnabled").checked = !en.error && !!en.data && en.data.value === true;
+    } catch(e) {}
     const { data, error } = await supabaseClient.from("addons").select("*").order("display_order");
     if (error){ box.innerHTML = '<div class="empty-msg">⚙️ A tabela de adicionais ainda não existe no Supabase.<br><small>Rode o arquivo <b>etapa1_precos_e_adicionais.sql</b> no SQL Editor e recarregue.</small></div>'; return; }
     addonRows = data || []; renderAddons();
@@ -3145,6 +3148,12 @@ on conflict (code) do nothing;
     const r = addonRows.find(x => x.id === id); if (r) Object.assign(r, patch);
     return true;
   }
+  document.getElementById("addonsEnabled").addEventListener("change", async e => {
+    const cb = e.currentTarget, want = cb.checked;
+    const { error } = await supabaseClient.from("settings").upsert({ key: "addons_enabled", value: want, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    if (error){ cb.checked = !want; adMsg("Não foi possível salvar: " + error.message, true); return; }
+    adMsg(want ? "✅ Adicionais LIGADOS no site (atualiza em até ~15 segundos)." : "Adicionais DESLIGADOS no site (atualiza em até ~15 segundos).");
+  });
   document.getElementById("addonList").addEventListener("input", e => {
     const row = e.target.closest("[data-ad]"); if (!row) return;
     const sel = Number(row.querySelector('[data-f="selling_price"]').value), cost = Number(row.querySelector('[data-f="cost_price"]').value);
@@ -3160,8 +3169,8 @@ on conflict (code) do nothing;
   document.getElementById("addonList").addEventListener("click", async e => {
     const btn = e.target.closest("[data-ad-save]"); if (!btn) return;
     const row = btn.closest("[data-ad]"), g = f => Number(row.querySelector('[data-f="' + f + '"]').value);
-    const patch = { selling_price: Math.round(g("selling_price") * 100) / 100, cost_price: Math.round(g("cost_price") * 100) / 100, portion_quantity: g("portion_quantity"), max_quantity: Math.floor(g("max_quantity")) };
-    if (!(patch.selling_price >= 0) || !(patch.cost_price >= 0) || !(patch.portion_quantity > 0) || !(patch.max_quantity >= 1)){ adMsg("Confira os valores: preço e custo não podem ser negativos, porção maior que zero e limite de 1 ou mais.", true); return; }
+    const patch = { selling_price: Math.round(g("selling_price") * 100) / 100, cost_price: Math.round(g("cost_price") * 100) / 100, max_quantity: Math.floor(g("max_quantity")) };
+    if (!(patch.selling_price >= 0) || !(patch.cost_price >= 0) || !(patch.max_quantity >= 1)){ adMsg("Confira os valores: preço e custo não podem ser negativos e o limite deve ser 1 ou mais.", true); return; }
     btn.disabled = true;
     const ok = await saveAddon(row.dataset.ad, patch);
     btn.disabled = false;

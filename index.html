@@ -841,7 +841,7 @@ const COMBO_DEF={
 const comboSel=clone(COMBO_DEF);
 
 /* ================== ESTADO REMOTO (Supabase) ================== */
-let addons=[],stock={},catalog={},remoteOpen=null,remoteSched=null,featured="auto",vis={combo:true,promos:true,best:true};
+let addonsOn=false,addons=[],stock={},catalog={},remoteOpen=null,remoteSched=null,featured="auto",vis={combo:true,promos:true,best:true};
 let deliveryFee=4,promoCampaigns=[],giftPromos=[],bundlePromos=[],customSig="";
 const isComboOff=k=>stock[COMBO_STOCK[k]]===false;
 function isSoldOut(id){
@@ -899,7 +899,7 @@ function nextOpening(){
   return new Date(Date.now()+864e5);
 }
 
-const SETTING_KEYS=["featured_burger","spotlight_visibility","store_override","store_schedule","store_open","promos","custom_menu","promo_campaigns","gift_promos","bundle_promos","delivery_fee"];
+const SETTING_KEYS=["featured_burger","spotlight_visibility","store_override","store_schedule","store_open","promos","custom_menu","promo_campaigns","gift_promos","bundle_promos","delivery_fee","addons_enabled"];
 function applyCustomMenu(v){
   v=v||{};
   const list=(Array.isArray(v.burgers)?v.burgers:[]).filter(b=>b&&b.id&&b.name&&Number(b.price)>0&&!BUILTIN.has(String(b.id)));
@@ -931,6 +931,7 @@ async function loadRemote(){
       else if(!remoteSched&&typeof S.store_open==="boolean")remoteOpen=S.store_open;
       else remoteOpen=null;
       if(S.delivery_fee!==undefined&&S.delivery_fee!==null){const n=Number(S.delivery_fee);if(Number.isFinite(n)&&n>=0)deliveryFee=n;}
+      addonsOn=S.addons_enabled===true;
       if(S.promos)promos=normPromos(S.promos);
       promoCampaigns=Array.isArray(S.promo_campaigns)?S.promo_campaigns:[];
       giftPromos=Array.isArray(S.gift_promos)?S.gift_promos:[];
@@ -939,7 +940,7 @@ async function loadRemote(){
   }catch(e){console.warn("Falha ao carregar dados remotos",e);}
 }
 function applyPrices(){ALL().forEach(it=>{if(Object.prototype.hasOwnProperty.call(catalog,it.id))it.price=catalog[it.id];});}
-const stateSig=()=>JSON.stringify([addons,stock,promos,catalog,remoteOpen,remoteSched,customSig,giftPromos,bundlePromos,promoCampaigns,featured,vis,deliveryFee]);
+const stateSig=()=>JSON.stringify([addonsOn,addons,stock,promos,catalog,remoteOpen,remoteSched,customSig,giftPromos,bundlePromos,promoCampaigns,featured,vis,deliveryFee]);
 
 /* ================== PROMOÇÕES ================== */
 function todaySched(){
@@ -1194,18 +1195,17 @@ function addCombo(k,btn){
 function cartUnavailable(){return cartItems().filter(i=>(i.parts||[]).some(id=>isSoldOut(id))||(i.comboKey&&isComboOff(i.comboKey))||(i.addons||[]).some(a=>!addonOk(a.id))).map(i=>i.name);}
 
 /* ================== ADICIONAIS (PERSONALIZE SEU BURGER) ================== */
-const addonList=()=>addons.filter(a=>a.is_available!==false&&a.selling_price>0);
-const addonOk=id=>{const a=addons.find(x=>x.id===id);return !!a&&a.is_available!==false;};
+const addonList=()=>addonsOn?addons.filter(a=>a.is_available!==false&&a.selling_price>0):[];
+const addonOk=id=>{const a=addons.find(x=>x.id===id);return addonsOn&&!!a&&a.is_available!==false;};
 const addonLine=i=>i.addons&&i.addons.length?`<div class="mt">+ ${i.addons.map(a=>a.qty+"× "+esc(a.name)).join(", ")}</div>`:"";
 let pzItem=null,pzSel={};
 const pzSum=()=>addonList().reduce((s,a)=>s+(pzSel[a.id]||0)*a.selling_price,0);
-function pzPortion(a){return a.portion_unit==="unidade"?`${a.portion_quantity} unidade${a.portion_quantity>1?"s":""}`:`${a.portion_quantity}${a.portion_unit}`;}
 function pzRender(){
   if(!pzItem)return;
   const ep=effectivePrice(pzItem);
   $("#pzName").textContent=pzItem.name;
   $("#pzBase").textContent=ep.pct?`Burger: ${fmt(ep.price)} (promoção do dia) · adicionais a preço cheio`:`Burger: ${fmt(ep.price)}`;
-  $("#pzList").innerHTML=addonList().map(a=>{const q=pzSel[a.id]||0;return`<div class="pz-row"><div><div class="nm">${esc(a.name)}</div><div class="mt">Porção: ${esc(pzPortion(a))} · <span class="pr">+ ${fmt(a.selling_price)}</span></div></div><div class="qty"><button type="button" class="qb" data-pz="dec" data-id="${esc(a.id)}" aria-label="Diminuir ${esc(a.name)}"${q?"":" disabled"}>−</button><span class="qn">${q}</span><button type="button" class="qb" data-pz="inc" data-id="${esc(a.id)}" aria-label="Aumentar ${esc(a.name)}"${q>=a.max_quantity?" disabled":""}>+</button></div></div>`;}).join("");
+  $("#pzList").innerHTML=addonList().map(a=>{const q=pzSel[a.id]||0;return`<div class="pz-row"><div><div class="nm">${esc(a.name)}</div><div class="mt"><span class="pr">+ ${fmt(a.selling_price)}</span></div></div><div class="qty"><button type="button" class="qb" data-pz="dec" data-id="${esc(a.id)}" aria-label="Diminuir ${esc(a.name)}"${q?"":" disabled"}>−</button><span class="qn">${q}</span><button type="button" class="qb" data-pz="inc" data-id="${esc(a.id)}" aria-label="Aumentar ${esc(a.name)}"${q>=a.max_quantity?" disabled":""}>+</button></div></div>`;}).join("");
   $("#pzTotal").textContent=fmt(ep.price+pzSum());
 }
 function openCustom(id){
