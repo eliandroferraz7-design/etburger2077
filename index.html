@@ -536,7 +536,7 @@ body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel
 </section>
 
 <div class="mq-wrap" data-mq>
-  <div class="mq"><span>★ SABOR DE OUTRO MUNDO</span><span>★ BLEND 120G</span><span>★ ENTREGA <i data-fee style="font-style:normal">R$ 4,00</i></span><span>★ TODOS OS DIAS 19H30 À 00H</span><span>★ SABOR DE OUTRO MUNDO</span><span>★ BLEND 120G</span><span>★ ENTREGA <i data-fee style="font-style:normal">R$ 4,00</i></span><span>★ TODOS OS DIAS 19H30 À 00H</span></div>
+  <div class="mq"><span>★ SABOR DE OUTRO MUNDO</span><span>★ BLEND 120G</span><span>★ ENTREGA <i data-fee style="font-style:normal">R$ 4,00</i></span><span data-hrs="m">★ TODOS OS DIAS 19H30 À 00H</span><span>★ SABOR DE OUTRO MUNDO</span><span>★ BLEND 120G</span><span>★ ENTREGA <i data-fee style="font-style:normal">R$ 4,00</i></span><span data-hrs="m">★ TODOS OS DIAS 19H30 À 00H</span></div>
 </div>
 
 <section class="mani" id="manifesto">
@@ -636,7 +636,7 @@ body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel
   <h2 class="rv">Onde<span>pousar</span></h2>
   <div class="v-grid">
     <div class="v-card rv"><span class="kick">📍 Endereço</span><b>Rua 7 de Setembro, 2528, Centro</b></div>
-    <div class="v-card rv"><span class="kick">⏰ Horário</span><b>Todos os dias<br>das 19h30 às 00h</b></div>
+    <div class="v-card rv"><span class="kick">⏰ Horário</span><b data-hrs="v">Todos os dias<br>das 19h30 às 00h</b></div>
     <div class="v-card rv"><span class="kick">🚀 Delivery</span><b>Entrega <span data-fee>R$ 4,00</span><br>ou retire no local</b></div>
     <div class="v-card rv"><span class="kick">📲 WhatsApp</span><b><a href="https://wa.me/5593991848394" target="_blank" rel="noopener">(93) 99184-8394</a></b></div>
   </div>
@@ -649,7 +649,7 @@ body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel
 <footer>
   <img src="./logo.png" alt="ET BURGER 2077">
   <p>📍 Rua 7 de Setembro, 2528, Centro</p>
-  <p>📲 (93) 99184-8394 &bull; ⏰ Todos os dias, das 19h30 às 00h</p>
+  <p data-hrs="f">📲 (93) 99184-8394 &bull; ⏰ Todos os dias, das 19h30 às 00h</p>
   <div class="fine">EST. 2026 &bull; SABOR DE OUTRO MUNDO</div>
 </footer>
 
@@ -710,6 +710,7 @@ body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel
     <div class="tr cp" id="dBdRow" style="display:none"><span id="dBdLbl">🛍️ Promoção</span><span id="dBdVal">- R$ 0,00</span></div>
     <div class="tr cp" id="dCpRow" style="display:none"><span id="dCpLbl">🎟️ Cupom</span><span id="dCpVal">- R$ 0,00</span></div>
     <div class="tr"><span>Entrega</span><span id="dDel">R$ 4,00</span></div>
+    <div id="dFeeNote" style="display:none;font-size:.78rem;opacity:.8;margin:-2px 0 6px"></div>
     <div class="tr gr"><span>Total</span><b id="dTotal">R$ 0,00</b></div>
     <button class="send" id="dSend" type="button">Enviar para a nave-mãe no WhatsApp →</button>
   </div>
@@ -842,7 +843,7 @@ const comboSel=clone(COMBO_DEF);
 
 /* ================== ESTADO REMOTO (Supabase) ================== */
 let addonsOn=false,addons=[],stock={},catalog={},remoteOpen=null,remoteSched=null,featured="auto",vis={combo:true,promos:true,best:true};
-let deliveryFee=4,promoCampaigns=[],giftPromos=[],bundlePromos=[],customSig="";
+let deliveryFee=4,deliveryFeeLate=5,lateFrom="00:00",promoCampaigns=[],giftPromos=[],bundlePromos=[],customSig="";
 const isComboOff=k=>stock[COMBO_STOCK[k]]===false;
 function isSoldOut(id){
   if(stock[id]===false)return true;
@@ -874,8 +875,28 @@ function normPromos(v){
 }
 
 function storeNow(){const d=new Date(Date.now()+UTC*36e5);return{day:d.getUTCDay(),hour:d.getUTCHours()+d.getUTCMinutes()/60};}
-function isOpen(){
-  if(remoteOpen!==null)return remoteOpen;
+const WORKDAY_H=6;
+/* dia de trabalho vira às 06h (promoções por dia da semana) */
+const promoDay=()=>new Date(Date.now()+(UTC-WORKDAY_H)*36e5).getUTCDay();
+/* a abertura/fechamento manual vale até as 06h seguintes ao momento em que foi marcada */
+function overrideExpired(ts){
+  if(!ts)return false;const t=new Date(ts).getTime();if(!Number.isFinite(t))return false;
+  const d=new Date(t+UTC*36e5);d.setUTCHours(WORKDAY_H,0,0,0);
+  let exp=d.getTime()-UTC*36e5;if(exp<=t)exp+=864e5;
+  return Date.now()>=exp;
+}
+const tmin=v=>{const m=String(v||"00:00").match(/^(\d{1,2}):(\d{2})$/);return m?Number(m[1])*60+Number(m[2]):0;};
+function isLateNow(){
+  const d=new Date(Date.now()+UTC*36e5),m=d.getUTCHours()*60+d.getUTCMinutes(),f=tmin(lateFrom),end=WORKDAY_H*60;
+  return f>=end?(m>=f||m<end):(m>=f&&m<end);
+}
+const feeNow=()=>isLateNow()?deliveryFeeLate:deliveryFee;
+const hLabel=v=>{const m=tmin(v);return pad2(Math.floor(m/60))+"h"+(m%60?pad2(m%60):"");};
+function feeText(){
+  if(deliveryFeeLate===deliveryFee)return fmt(deliveryFee);
+  return isLateNow()?fmt(deliveryFeeLate)+" · madrugada":fmt(deliveryFee)+" · "+fmt(deliveryFeeLate)+" após "+hLabel(lateFrom);
+}
+function scheduledOpen(){
   const cfg=remoteSched;
   if(cfg&&cfg.enabled===true){
     const now=storeNow();
@@ -886,6 +907,10 @@ function isOpen(){
   }
   const h=storeNow().hour;return h>=OPEN_HOUR&&h<CLOSE_HOUR;
 }
+function isOpen(){return remoteOpen!==null?remoteOpen:scheduledOpen();}
+/* aberta manualmente fora do horário normal = modo madrugada */
+const manualExtra=()=>remoteOpen===true&&!scheduledOpen();
+const afterHours=()=>manualExtra()&&isLateNow();
 function nextOpening(){
   const now=storeNow(),cfg=remoteSched,on=cfg&&cfg.enabled===true;
   const parse=v=>{const m=String(v||"19:30").match(/^(\d{1,2}):(\d{2})$/);return m?Number(m[1])*60+Number(m[2]):1170;};
@@ -899,7 +924,7 @@ function nextOpening(){
   return new Date(Date.now()+864e5);
 }
 
-const SETTING_KEYS=["featured_burger","spotlight_visibility","store_override","store_schedule","store_open","promos","custom_menu","promo_campaigns","gift_promos","bundle_promos","delivery_fee","addons_enabled"];
+const SETTING_KEYS=["featured_burger","spotlight_visibility","store_override","store_schedule","store_open","promos","custom_menu","promo_campaigns","gift_promos","bundle_promos","delivery_fee","delivery_fee_late","delivery_late_from","addons_enabled"];
 function applyCustomMenu(v){
   v=v||{};
   const list=(Array.isArray(v.burgers)?v.burgers:[]).filter(b=>b&&b.id&&b.name&&Number(b.price)>0&&!BUILTIN.has(String(b.id)));
@@ -917,20 +942,22 @@ function applyCustomMenu(v){
 async function loadRemote(){
   if(!sb)return;
   try{
-    const [st,se,ad]=await Promise.all([sb.from("stock").select("*"),sb.from("settings").select("key,value").in("key",SETTING_KEYS),sb.from("addons").select("*").order("display_order")]);
+    const [st,se,ad]=await Promise.all([sb.from("stock").select("*"),sb.from("settings").select("key,value,updated_at").in("key",SETTING_KEYS),sb.from("addons").select("*").order("display_order")]);
     if(ad.error)console.warn("[adicionais] não foi possível ler a tabela addons:",ad.error.code,ad.error.message);
     addons=(!ad.error&&Array.isArray(ad.data))?ad.data.map(a=>({...a,selling_price:Number(a.selling_price)||0,cost_price:Number(a.cost_price)||0,portion_quantity:Number(a.portion_quantity)||1,max_quantity:Math.max(1,Number(a.max_quantity)||3)})):[];
     if(!st.error&&st.data){stock={};catalog={};st.data.forEach(r=>{stock[r.item_id]=r.available;if(r.price!==null&&r.price!==undefined&&r.price!=="")catalog[r.item_id]=Number(r.price);});}
     if(!se.error&&se.data){
-      const S={};se.data.forEach(r=>S[r.key]=r.value);
+      const S={},U={};se.data.forEach(r=>{S[r.key]=r.value;U[r.key]=r.updated_at;});
       applyCustomMenu(S.custom_menu);
       if(typeof S.featured_burger==="string"&&S.featured_burger){featured=S.featured_burger.endsWith("_s")?"auto":S.featured_burger;}
       if(S.spotlight_visibility&&typeof S.spotlight_visibility==="object"){const v=S.spotlight_visibility;vis={combo:v.combo!==false,promos:v.promos!==false,best:v.best!==false};}
       remoteSched=S.store_schedule||null;
-      if(typeof S.store_override==="boolean")remoteOpen=S.store_override;
+      if(typeof S.store_override==="boolean")remoteOpen=overrideExpired(U.store_override)?null:S.store_override;
       else if(!remoteSched&&typeof S.store_open==="boolean")remoteOpen=S.store_open;
       else remoteOpen=null;
       if(S.delivery_fee!==undefined&&S.delivery_fee!==null){const n=Number(S.delivery_fee);if(Number.isFinite(n)&&n>=0)deliveryFee=n;}
+      if(S.delivery_fee_late!==undefined&&S.delivery_fee_late!==null){const n=Number(S.delivery_fee_late);if(Number.isFinite(n)&&n>=0)deliveryFeeLate=n;}
+      if(typeof S.delivery_late_from==="string"&&/^\d{1,2}:\d{2}$/.test(S.delivery_late_from))lateFrom=S.delivery_late_from;
       addonsOn=S.addons_enabled===true;
       if(S.promos)promos=normPromos(S.promos);
       promoCampaigns=Array.isArray(S.promo_campaigns)?S.promo_campaigns:[];
@@ -940,11 +967,11 @@ async function loadRemote(){
   }catch(e){console.warn("Falha ao carregar dados remotos",e);}
 }
 function applyPrices(){ALL().forEach(it=>{if(Object.prototype.hasOwnProperty.call(catalog,it.id))it.price=catalog[it.id];});}
-const stateSig=()=>JSON.stringify([addonsOn,addons,stock,promos,catalog,remoteOpen,remoteSched,customSig,giftPromos,bundlePromos,promoCampaigns,featured,vis,deliveryFee]);
+const stateSig=()=>JSON.stringify([addonsOn,addons,stock,promos,catalog,remoteOpen,remoteSched,customSig,giftPromos,bundlePromos,promoCampaigns,featured,vis,deliveryFee,deliveryFeeLate,lateFrom]);
 
 /* ================== PROMOÇÕES ================== */
 function todaySched(){
-  const c=promos.mode==="manual"?promos.manual.combo:promos.combos[storeNow().day];
+  const c=promos.mode==="manual"?promos.manual.combo:promos.combos[promoDay()];
   const list=Array.isArray(c.combos)?c.combos:(c.combo&&c.combo!=="none"?[c.combo]:[]);
   return{...c,combos:list};
 }
@@ -958,7 +985,7 @@ function campPrice(base,c){
   return{price,pct:base>0?Math.max(0,Math.round((1-price/base)*100)):0};
 }
 const promoTargets=p=>p&&Array.isArray(p.targets)&&p.targets.length?p.targets:(p&&p.target&&p.target!=="none"?[p.target]:[]);
-const curBurgerPromo=()=>promos.mode==="manual"?promos.manual.burger:promos.burgers[storeNow().day];
+const curBurgerPromo=()=>promos.mode==="manual"?promos.manual.burger:promos.burgers[promoDay()];
 function burgerFixed(id){
   const p=curBurgerPromo();if(!p||!p.prices)return 0;
   const ts=promoTargets(p);if(!ts.includes(id)||ts.includes("line:classica"))return 0;
@@ -1133,7 +1160,7 @@ const cartItems=()=>Object.values(cart).filter(i=>i.qty>0);
 const cartQty=()=>cartItems().reduce((s,i)=>s+i.qty,0);
 const subtotal=()=>cartItems().reduce((s,i)=>s+i.qty*i.price,0);
 const fullSubtotal=()=>cartItems().reduce((s,i)=>s+i.qty*(i.full||i.price),0);
-const curFee=()=>$("#deliveryType").value==="delivery"?deliveryFee:0;
+const curFee=()=>$("#deliveryType").value==="delivery"?feeNow():0;
 function couponCalc(sub,del){
   const r={items:0,delivery:0,valid:false,note:""},c=appliedCoupon;
   if(!c||sub<=0)return r;
@@ -1154,7 +1181,7 @@ function couponCalc(sub,del){
 function orderTotals(){
   const sub=subtotal(),del=curFee(),bundle=Math.min(bundleTotal(),sub),c=couponCalc(sub-bundle,del);
   const discount=Math.round((c.items+c.delivery)*100)/100;
-  return{sub,del,bundle,discount,itemsDiscount:c.items,deliveryDiscount:c.delivery,total:Math.max(0,Math.round((sub-bundle+del-discount)*100)/100),note:c.note,valid:c.valid,promoWins:!!c.promoWins,coupon:c.valid?appliedCoupon:null};
+  return{sub,del,late:isLateNow(),bundle,discount,itemsDiscount:c.items,deliveryDiscount:c.delivery,total:Math.max(0,Math.round((sub-bundle+del-discount)*100)/100),note:c.note,valid:c.valid,promoWins:!!c.promoWins,coupon:c.valid?appliedCoupon:null};
 }
 function setCpMsg(t,k){const el=$("#couponMsg");el.textContent=t||"";el.className="cpmsg"+(k?" "+k:"");}
 async function applyCoupon(){
@@ -1263,7 +1290,8 @@ function updateDrawer(){
   else{
     body.innerHTML=es.map(([id,i])=>`<div class="d-item"><div><div class="nm">${esc(i.name)}</div>${addonLine(i)}<div class="mt">${fmt(i.price)} cada</div>${bad.has(i.name)?`<div class="wn">⚠️ Indisponível no momento. Remova para enviar.</div>`:""}<div class="qty"><button type="button" class="qb" data-act="dec" data-id="${esc(id)}" aria-label="Diminuir">−</button><span class="qn">${i.qty}</span><button type="button" class="qb" data-act="inc" data-id="${esc(id)}" aria-label="Aumentar">+</button><button type="button" class="rm" data-id="${esc(id)}">remover</button></div></div><div class="pr">${fmt(i.price*i.qty)}</div></div>`).join("")+giftDrawerHtml()+bundleDrawerHtml()+upsellHtml();
   }
-  $("#deliveryType").options[0].textContent=`🚀 Delivery (${fmt(deliveryFee)})`;
+  $("#deliveryType").options[0].textContent=`🚀 Delivery (${fmt(feeNow())})`;
+  const fn=$("#dFeeNote");if(fn){const lt=isLateNow()&&deliveryFeeLate!==deliveryFee;fn.style.display=lt?"":"none";fn.textContent=lt?"🌙 Taxa de madrugada (após "+hLabel(lateFrom)+")":"";}
   const t=orderTotals(),dp=t.del-t.deliveryDiscount;
   $("#dSub").textContent=fmt(t.sub);
   $("#dDel").textContent=dp>0?fmt(dp):(t.del>0?"Grátis":fmt(0));
@@ -1341,7 +1369,7 @@ function buildMessage(){
   L.push("",`Subtotal: ${fmt(t.sub)}`);
   if(t.bundle>0)L.push(`🛍️ Promo ${bundleNames()}: -${fmt(t.bundle)}`);
   if(t.itemsDiscount>0)L.push(`🎟️ Cupom ${t.coupon.code}: -${fmt(t.itemsDiscount)}`);
-  if(type==="delivery")L.push(t.deliveryDiscount>0?`Entrega: Grátis 🎟️ (cupom ${t.coupon.code})`:`Entrega: ${fmt(t.del)}`);
+  if(type==="delivery")L.push(t.deliveryDiscount>0?`Entrega: Grátis 🎟️ (cupom ${t.coupon.code})`:`Entrega: ${fmt(t.del)}${t.late&&deliveryFeeLate!==deliveryFee?" (taxa madrugada 🌙)":""}`);
   L.push(`*Total: ${fmt(t.total)}*`,"");
   L.push(type==="delivery"?"🚀 Tipo: Delivery":"🏠 Tipo: Retirada no local");
   L.push(type==="delivery"?`Endereço: ${address||"(informar endereço)"}`:`Retirar em: ${STORE_ADDRESS}`);
@@ -1353,7 +1381,12 @@ function buildMessage(){
 }
 async function logOrder(order,legacy){
   if(!sb)return;
-  try{let {error}=await sb.from("orders").insert([order]);if(error&&legacy){({error}=await sb.from("orders").insert([legacy]));}if(error)console.error("Erro ao registrar pedido:",error);}
+  try{
+    /* 1ª tentativa: função do servidor (confere e recalcula o total). Se falhar, grava direto: pedido nunca se perde. */
+    let ok=false;
+    try{const r=await sb.rpc("place_order",{p_order:order});if(!r.error&&r.data&&r.data.ok)ok=true;else console.warn("[place_order]",r.error||r.data);}catch(e){console.warn("[place_order]",e);}
+    if(ok)return;
+    let {error}=await sb.from("orders").insert([order]);if(error&&legacy){({error}=await sb.from("orders").insert([legacy]));}if(error)console.error("Erro ao registrar pedido:",error);}
   catch(e){console.error("Erro ao registrar pedido:",e);}
 }
 function sendOrder(){
@@ -1370,7 +1403,7 @@ function sendOrder(){
   persistCustomer();
   const phoneDigits=($("#customerPhone").value||"").replace(/\D/g,"");
   const base={customer_name:name,customer_address:type==="delivery"?address:null,delivery_type:type,
-    items:cartItems().map(i=>Object.assign({name:i.name,qty:i.qty,price:i.price},i.addons&&i.addons.length?{base_price:Math.round((i.price-i.addonSum)*100)/100,addons:i.addons.map(a=>({id:a.id,name:a.name,qty:a.qty,price:a.price,cost:a.cost}))}:{})).concat(giftLines().map(g=>({name:"🎁 Brinde: "+g.name+" ("+g.promo+")",qty:g.qty,price:0}))),
+    items:cartItems().map(i=>Object.assign({name:i.name,qty:i.qty,price:i.price},(!i.comboKey&&i.parts&&i.parts.length===1)?{id:i.parts[0]}:{},i.comboKey?{combo:i.comboKey}:{},i.addons&&i.addons.length?{base_price:Math.round((i.price-i.addonSum)*100)/100,addons:i.addons.map(a=>({id:a.id,name:a.name,qty:a.qty,price:a.price,cost:a.cost}))}:{})).concat(giftLines().map(g=>({name:"🎁 Brinde: "+g.name+" ("+g.promo+")",qty:g.qty,price:0}))),
     subtotal:t.sub,delivery_fee:type==="delivery"?t.del:0,total:t.total,notes:("[Pagamento: "+paySummary()+"] "+(t.bundle>0?"[Promo: "+bundleNames()+" -"+fmt(t.bundle)+"] ":"")+$("#customerNotes").value.trim()).trim()};
   const full=Object.assign({},base,{coupon_code:t.coupon?t.coupon.code:null,discount:t.discount,customer_phone:phoneDigits||null});
   const legacy=Object.assign({},base,{notes:((t.coupon?"[Cupom "+t.coupon.code+": -"+fmt(t.discount)+"] ":"")+base.notes).trim()});
@@ -1402,7 +1435,11 @@ function fly(btn){
 }
 
 /* ================== STATUS (aberto/fechado) ================== */
-let lastOpen=null;
+let lastOpen=null,lastMad=null,lastLate=null;
+function applyHoursText(mad){
+  const T={m:["★ MODO MADRUGADA: ABERTOS AGORA 🌙","★ TODOS OS DIAS 19H30 À 00H"],v:["Modo madrugada 🌙<br>abertos agora","Todos os dias<br>das 19h30 às 00h"],f:["📲 (93) 99184-8394 &bull; 🌙 Modo madrugada: abertos agora","📲 (93) 99184-8394 &bull; ⏰ Todos os dias, das 19h30 às 00h"]};
+  $$("[data-hrs]").forEach(e=>{const t=T[e.dataset.hrs];if(t)e.innerHTML=t[mad?0:1];});
+}
 function openClose(){
   const cfg=remoteSched,on=cfg&&cfg.enabled===true;
   const tm=v=>{const m=String(v||"00:00").match(/^(\d{1,2}):(\d{2})$/);return m?Number(m[1])*60+Number(m[2]):0;};
@@ -1425,19 +1462,31 @@ function promoLineHtml(){
 }
 let lastPromo=null;
 function updateStatus(){
-  const open=isOpen(),pill=$("#navPill");
-  const secs=open?secsToClose():0,known=open&&secs>0&&secs<=86400,left=Math.ceil(secs/60),closing=known&&left<=60;
-  pill.classList.toggle("closed",!open);pill.classList.toggle("warn",closing);
-  if(open)$("#navPillT").textContent=closing?"FECHA EM "+left+" MIN":"ABERTO";
+  const open=isOpen(),pill=$("#navPill"),mad=open&&afterHours(),extra=open&&manualExtra()&&!mad;
+  const secs=open?secsToClose():0,known=open&&!mad&&!extra&&secs>0&&secs<=86400,left=Math.ceil(secs/60),closing=known&&left<=60;
+  pill.classList.toggle("closed",!open);pill.classList.toggle("warn",closing&&!extra);
+  if(open)$("#navPillT").textContent=mad?"ABERTO · MADRUGADA":(closing&&!extra?"FECHA EM "+left+" MIN":"ABERTO");
   else{const nt=new Date(nextOpening().getTime()+UTC*36e5),h=nt.getUTCHours(),m=nt.getUTCMinutes();$("#navPillT").textContent="ABRE "+pad2(h)+"H"+(m?pad2(m):"");}
   const lp=$("#launchPanel"),cnt=$("#launchCount"),msg=$("#launchMsg"),prm=$("#launchPromo");
   lp.classList.remove("soon","opened");
   if(open){
     lp.classList.add("opened");if(closing)lp.classList.add("soon");
-    $("#launchKicker").textContent=closing?"ÚLTIMA CHAMADA":"PORTAL ABERTO";
-    $("#launchTitle").textContent=closing?"A nave decola às "+closeLabel():"Pedidos até "+closeLabel();
-    cnt.style.display=known?"":"none";cnt.textContent=known?"FECHA EM "+hms(secs):"";
-    msg.style.display="none";
+    if(mad){
+      $("#launchKicker").textContent="MODO MADRUGADA 🌙";
+      $("#launchTitle").textContent="A nave segue em operação";
+      cnt.style.display="none";cnt.textContent="";
+      const lateInfo=deliveryFeeLate!==deliveryFee?" Delivery na madrugada: "+fmt(deliveryFeeLate)+".":"";
+      msg.style.display="";msg.textContent="Estamos atendendo fora do horário normal, pedidos liberados!"+lateInfo;
+    }else if(extra){
+      $("#launchKicker").textContent="PORTAL ABERTO";
+      $("#launchTitle").textContent="Pedidos abertos agora";
+      cnt.style.display="none";cnt.textContent="";msg.style.display="none";
+    }else{
+      $("#launchKicker").textContent=closing?"ÚLTIMA CHAMADA":"PORTAL ABERTO";
+      $("#launchTitle").textContent=closing?"A nave decola às "+closeLabel():"Pedidos até "+closeLabel();
+      cnt.style.display=known?"":"none";cnt.textContent=known?"FECHA EM "+hms(secs):"";
+      msg.style.display="none";
+    }
     const ph=promoLineHtml();if(ph!==lastPromo){lastPromo=ph;prm.innerHTML=ph;}
     prm.style.display=ph?"block":"none";
     $("#heroCta").textContent="Fazer meu pedido →";
@@ -1455,6 +1504,10 @@ function updateStatus(){
   }
   if(lastOpen===false&&open)toast("🛸 Portal aberto! Pedidos liberados!");
   lastOpen=open;
+  const late=isLateNow();
+  if(lastMad!==mad){lastMad=mad;applyHoursText(mad);}
+  if(lastLate!==null&&lastLate!==late){lastLate=late;$$("[data-fee]").forEach(e=>e.textContent=feeText());updateCartUI();}
+  lastLate=late;
 }
 
 /* ================== RENDER: CARDÁPIO ================== */
@@ -1548,7 +1601,7 @@ function renderDeals(){
   sec.style.display=cards.length?"":"none";
 }
 function renderAll(quiet){
-  try{renderMenu(quiet);renderDeals();renderTierFrom();$$("[data-fee]").forEach(e=>e.textContent=fmt(deliveryFee));updateCartUI();}
+  try{renderMenu(quiet);renderDeals();renderTierFrom();$$("[data-fee]").forEach(e=>e.textContent=feeText());updateCartUI();}
   catch(e){console.error("Erro ao renderizar",e);}
 }
 let stT;function refreshST(){if(!A)return;clearTimeout(stT);stT=setTimeout(()=>ScrollTrigger.refresh(),150);}

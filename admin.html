@@ -939,6 +939,7 @@ details.fold[open]>summary::after{content:"−"}
     <section class="settings-section">
       <h3>🛸 Funcionamento da loja</h3>
       <div id="storeStatus" class="store-status">⏳ Carregando status da loja...</div>
+      <div id="manualBanner" class="store-status open" style="display:none;margin-top:8px"><span id="manualBannerT"></span> <button type="button" id="manualBannerClose" class="save-btn danger" style="margin-top:8px">Fechar agora</button></div>
       <div class="btn-pair">
         <button type="button" id="storeOpenBtn" class="save-btn ok">🟢 Abrir loja</button>
         <button type="button" id="storeCloseBtn" class="save-btn danger">🔴 Fechar loja</button>
@@ -965,10 +966,18 @@ details.fold[open]>summary::after{content:"−"}
 
     <section class="settings-section">
       <h3>🛵 Taxa de entrega</h3>
-      <p>Defina a taxa fixa cobrada no site para pedidos de delivery. Retirada continua sem taxa.</p>
+      <p>Taxa normal até o horário da madrugada, e taxa de madrugada a partir dele até as 06h. Retirada continua sem taxa.</p>
       <div class="field" style="margin-top:12px">
         <label for="deliveryFeeSetting">Taxa de entrega (R$)</label>
-        <div class="fee-row"><input id="deliveryFeeSetting" type="number" min="0" max="999" step="0.50" value="4.00"><button type="button" class="save-btn" id="saveDeliveryFee">💾 Salvar taxa</button></div>
+        <div class="fee-row"><input id="deliveryFeeSetting" type="number" min="0" max="999" step="0.50" value="4.00"><button type="button" class="save-btn" id="saveDeliveryFee">💾 Salvar taxas</button></div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label for="deliveryFeeLate">Taxa de madrugada (R$)</label>
+        <div class="fee-row"><input id="deliveryFeeLate" type="number" min="0" max="999" step="0.50" value="5.00"></div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label for="deliveryLateFrom">A taxa de madrugada vale a partir de (até 06h)</label>
+        <div class="fee-row"><input id="deliveryLateFrom" type="time" value="00:00"></div>
       </div>
       <div id="deliveryFeeMsg" class="save-msg" aria-live="polite"></div>
     </section>
@@ -1495,34 +1504,55 @@ details.fold[open]>summary::after{content:"−"}
   // Loja aberta/fechada e editor de catálogo
   async function loadDeliveryFeeSetting(){
     const input=document.getElementById("deliveryFeeSetting"); if(!input)return;
-    const {data,error}=await supabaseClient.from("settings").select("value").eq("key","delivery_fee").maybeSingle();
-    if(!error && data && data.value!==null && data.value!==undefined){const n=Number(data.value);if(Number.isFinite(n)&&n>=0)input.value=n.toFixed(2);}
+    const {data,error}=await supabaseClient.from("settings").select("key,value").in("key",["delivery_fee","delivery_fee_late","delivery_late_from"]);
+    if(error||!data)return;
+    const M={};data.forEach(r=>M[r.key]=r.value);
+    const num=(v)=>{const n=Number(v);return (v!==null&&v!==undefined&&Number.isFinite(n)&&n>=0)?n.toFixed(2):null;};
+    if(num(M.delivery_fee)!==null)input.value=num(M.delivery_fee);
+    if(num(M.delivery_fee_late)!==null)document.getElementById("deliveryFeeLate").value=num(M.delivery_fee_late);
+    if(typeof M.delivery_late_from==="string"&&/^\d{1,2}:\d{2}$/.test(M.delivery_late_from))document.getElementById("deliveryLateFrom").value=M.delivery_late_from.padStart(5,"0");
   }
   document.getElementById("saveDeliveryFee").onclick=async()=>{
-    const input=document.getElementById("deliveryFeeSetting"), msg=document.getElementById("deliveryFeeMsg");
-    const fee=Number(input.value);
-    if(!Number.isFinite(fee)||fee<0||fee>999){msg.textContent="Informe uma taxa entre R$ 0,00 e R$ 999,00.";return;}
-    const {error}=await supabaseClient.from("settings").upsert({key:"delivery_fee",value:fee,updated_at:new Date().toISOString()},{onConflict:"key"});
-    msg.textContent=error?"Não foi possível salvar. Confira as permissões da tabela settings.":"Taxa salva! O site passará a usar esse valor.";
+    const msg=document.getElementById("deliveryFeeMsg");
+    const fee=Number(document.getElementById("deliveryFeeSetting").value),late=Number(document.getElementById("deliveryFeeLate").value),from=document.getElementById("deliveryLateFrom").value||"00:00";
+    if(!Number.isFinite(fee)||fee<0||fee>999||!Number.isFinite(late)||late<0||late>999){msg.textContent="Informe taxas entre R$ 0,00 e R$ 999,00.";return;}
+    const now=new Date().toISOString();
+    const {error}=await supabaseClient.from("settings").upsert([{key:"delivery_fee",value:fee,updated_at:now},{key:"delivery_fee_late",value:late,updated_at:now},{key:"delivery_late_from",value:from,updated_at:now}],{onConflict:"key"});
+    msg.textContent=error?"Não foi possível salvar. Confira as permissões da tabela settings.":"Taxas salvas! Normal "+fmt(fee)+" · madrugada "+fmt(late)+" a partir de "+from+".";
   };
   document.getElementById("goMenu").onclick=()=>document.querySelector('[data-tab="estoque"]').click();
 
+  function overrideExpired(ts){
+    if(!ts)return false;const t=new Date(ts).getTime();if(!Number.isFinite(t))return false;
+    const d=new Date(t-3*3600*1000);d.setUTCHours(6,0,0,0);
+    let exp=d.getTime()+3*3600*1000;if(exp<=t)exp+=864e5;
+    return Date.now()>=exp;
+  }
   async function loadStoreToggle(){
     const box=document.getElementById("storeStatus");
     const [ov, sc, legacy] = await Promise.all([
-      supabaseClient.from("settings").select("value").eq("key","store_override").maybeSingle(),
+      supabaseClient.from("settings").select("value,updated_at").eq("key","store_override").maybeSingle(),
       supabaseClient.from("settings").select("value").eq("key","store_schedule").maybeSingle(),
       supabaseClient.from("settings").select("value").eq("key","store_open").maybeSingle()
     ]);
     if (ov.error || sc.error){ box.textContent="⚠️ Não consegui ler o status. Atualize a página."; return null; }
-    const override = ov.data && typeof ov.data.value === "boolean" ? ov.data.value : (!sc.data && !legacy.error && legacy.data && typeof legacy.data.value === "boolean" ? legacy.data.value : null);
+    const expired = ov.data && overrideExpired(ov.data.updated_at);
+    const override = ov.data && typeof ov.data.value === "boolean" ? (expired ? null : ov.data.value) : (!sc.data && !legacy.error && legacy.data && typeof legacy.data.value === "boolean" ? legacy.data.value : null);
     const cfg = sc.data ? sc.data.value : null;
     box.dataset.open = override===null ? "auto" : String(override);
     box.innerHTML = override===null ? "⏰ MODO AUTOMÁTICO<br><span style='font-size:12px;font-weight:400'>A loja abre e fecha sozinha pelo horário programado</span>"
-                  : (override ? "🟢 LOJA ABERTA<br><span style='font-size:12px;font-weight:400'>Manual: fica aberta até você fechar</span>"
-                              : "🔴 LOJA FECHADA<br><span style='font-size:12px;font-weight:400'>Manual: fica fechada até você abrir</span>");
+                  : (override ? "🟢 LOJA ABERTA<br><span style='font-size:12px;font-weight:400'>Manual: fica aberta até você fechar (ou até 06h)</span>"
+                              : "🔴 LOJA FECHADA<br><span style='font-size:12px;font-weight:400'>Manual: fica fechada até você abrir (ou até 06h)</span>");
     box.className = "store-status " + (override===null ? "auto" : (override ? "open" : "closed"));
     if(cfg){document.getElementById("scheduleOpen").value=cfg.open||"19:30";document.getElementById("scheduleClose").value=cfg.close||"00:00";document.getElementById("scheduleEnabled").checked=cfg.enabled!==false;document.querySelectorAll('#scheduleDays input').forEach(c=>c.checked=(cfg.days||[0,1,2,3,4,5,6]).includes(Number(c.value)));}
+    const bn=document.getElementById("manualBanner");
+    if(bn){
+      if(override===true&&ov.data&&ov.data.updated_at){
+        const t=new Date(ov.data.updated_at),hh=t.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",timeZone:"America/Santarem"});
+        document.getElementById("manualBannerT").textContent="🌙 Loja aberta manualmente desde "+hh+". Fecha sozinha às 06h.";
+        bn.style.display="";
+      }else bn.style.display="none";
+    }
     return override;
   }
   async function setStoreOverride(value){
@@ -1536,6 +1566,7 @@ details.fold[open]>summary::after{content:"−"}
   }
   document.getElementById("storeOpenBtn").onclick=()=>setStoreOverride(true);
   document.getElementById("storeCloseBtn").onclick=()=>setStoreOverride(false);
+  document.getElementById("manualBannerClose").onclick=()=>setStoreOverride(false);
   document.getElementById("saveSchedule").onclick=async()=>{
     const value={enabled:document.getElementById("scheduleEnabled").checked,open:document.getElementById("scheduleOpen").value||"19:30",close:document.getElementById("scheduleClose").value||"00:00",days:[...document.querySelectorAll('#scheduleDays input:checked')].map(c=>Number(c.value))};
     const {error}=await supabaseClient.from("settings").upsert({key:"store_schedule",value,updated_at:new Date().toISOString()},{onConflict:"key"});
@@ -1811,7 +1842,7 @@ on conflict (code) do nothing;
   };
 
   function todayIndex(){
-    const shifted = new Date(Date.now() - 3 * 3600 * 1000); // Oriximiná (UTC-3)
+    const shifted = new Date(Date.now() - 9 * 3600 * 1000); // Oriximiná (UTC-3), dia de trabalho vira às 06h
     return shifted.getUTCDay();
   }
   const pctClamp = n => { n = Number(n); return Number.isFinite(n) ? Math.min(90, Math.max(0, Math.round(n))) : 0; };
@@ -2233,7 +2264,7 @@ on conflict (code) do nothing;
     const empty='<div class="chart-empty">Sem pedidos neste período. Os gráficos serão preenchidos com vendas reais.</div>';
     if(!orders || !orders.length){rev.innerHTML=empty;itemsEl.innerHTML=empty;payEl.innerHTML=empty;return;}
     const money=n=>fmt(n), byDay={};
-    orders.forEach(o=>{const d=new Date(o.created_at);const key=d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",timeZone:"America/Santarem"});byDay[key]=(byDay[key]||0)+Number(o.total||0);});
+    orders.forEach(o=>{const d=new Date(new Date(o.created_at).getTime()-6*3600*1000);const key=d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",timeZone:"America/Santarem"});byDay[key]=(byDay[key]||0)+Number(o.total||0);});
     const days=Object.entries(byDay).reverse().slice(-31), maxDay=Math.max(1,...days.map(x=>x[1]));
     rev.innerHTML='<div class="chart-bars">'+days.map(([k,v])=>`<div class="chart-row"><span class="chart-label">${esc(k)}</span><div class="chart-track"><div class="chart-fill" style="width:${Math.max(1,v/maxDay*100)}%"></div></div><span class="chart-value">${money(v)}</span></div>`).join('')+'</div><div class="chart-foot">Faturamento agrupado pela data dos pedidos carregados neste período.</div>';
     const byItem={};orders.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{const name=itemLabel(String(i.name||"Item"));byItem[name]=(byItem[name]||0)+Math.max(0,Number(i.qty)||0);}));
@@ -2371,7 +2402,7 @@ on conflict (code) do nothing;
     if(error){ box.innerHTML = '<div class="empty-msg">⚠️ Não foi possível carregar o histórico.</div>'; return; }
     const m = {};
     data.forEach(o => {
-      const d = new Date(new Date(o.created_at).getTime() - 3*3600*1000);
+      const d = new Date(new Date(o.created_at).getTime() - 9*3600*1000);
       const k = d.getUTCFullYear() + "-" + String(d.getUTCMonth()+1).padStart(2,"0");
       const r = m[k] || (m[k] = { v:0, n:0, e:0, r:0 });
       r.v += Number(o.total||0); r.n++; if(o.delivery_type === "delivery") r.e++; else r.r++;
@@ -2407,9 +2438,9 @@ on conflict (code) do nothing;
   // ======= CICLO ANUAL (zera sozinho a cada 1 ano; nenhum pedido é apagado) =======
   let yearStartStr = null, yearOrders = [], yearRange = [null, null], yearAt = 0;
   function cycleBounds(){
-    const base = yearStartStr || (new Date(Date.now() - 3*3600*1000).getUTCFullYear() + "-01-01");
+    const base = yearStartStr || (new Date(Date.now() - 9*3600*1000).getUTCFullYear() + "-01-01");
     let [y,m,d] = base.split("-").map(Number);
-    const at = yy => new Date(Date.UTC(yy, m-1, d) + 3*3600*1000), now = Date.now();
+    const at = yy => new Date(Date.UTC(yy, m-1, d) + 9*3600*1000), now = Date.now();
     while(at(y+1).getTime() <= now) y++;
     while(at(y).getTime() > now) y--;
     return [at(y), at(y+1)];
@@ -2419,7 +2450,7 @@ on conflict (code) do nothing;
     if(yearStartStr === null){
       const { data } = await supabaseClient.from("settings").select("value").eq("key","year_cycle_start").maybeSingle();
       yearStartStr = (data && /^\d{4}-\d{2}-\d{2}$/.test(String(data.value))) ? String(data.value) : "";
-      if(!yearStartStr) yearStartStr = new Date(Date.now() - 3*3600*1000).getUTCFullYear() + "-01-01";
+      if(!yearStartStr) yearStartStr = new Date(Date.now() - 9*3600*1000).getUTCFullYear() + "-01-01";
     }
     const [st, en] = cycleBounds();
     const { data, error } = await fetchOrders(st, en, "*");
@@ -2429,7 +2460,7 @@ on conflict (code) do nothing;
     const tot = data.reduce((x,o) => x + Number(o.total||0), 0), br = d => d.toLocaleDateString("pt-BR",{timeZone:TZ});
     set("yearRev", fmt(tot)); set("yearOrd", String(data.length)); set("yearAvg", fmt(data.length ? tot/data.length : 0));
     set("yearRange", "Ciclo de " + br(st) + " até " + br(new Date(en.getTime()-1)));
-    const inp = document.getElementById("yearStart"); if(inp) inp.value = new Date(st.getTime() - 3*3600*1000).toISOString().slice(0,10);
+    const inp = document.getElementById("yearStart"); if(inp) inp.value = new Date(st.getTime() - 9*3600*1000).toISOString().slice(0,10);
   }
   document.getElementById("yearExport").onclick = async () => { await loadYear(true); exportCsv(yearOrders, yearRange); };
   document.getElementById("yearSave").onclick = async () => {
@@ -2461,7 +2492,7 @@ on conflict (code) do nothing;
   async function loadOrders(){
     const wrap = document.getElementById("ordersList");
     wrap.innerHTML = '<div class="empty-msg">⏳ Carregando pedidos e resumo financeiro...</div>';
-    const OFFSET_H = -3; // Oriximiná
+    const OFFSET_H = -9; // Oriximiná (UTC-3) + virada do dia de trabalho às 06h
     const shifted = new Date(Date.now() + OFFSET_H * 3600 * 1000);
     const period = document.getElementById("orderPeriod")?.value || "day";
     const hist = document.getElementById("octoberHistory");
@@ -2533,6 +2564,7 @@ on conflict (code) do nothing;
           <div class="items">${itemsTxt}</div>
           <div class="meta">${hora} &bull; ${o.delivery_type === "delivery" ? "Delivery" : "Retirada"}${o.customer_address ? " &bull; " + esc(o.customer_address) : ""}</div>
           ${o.notes && o.notes.trim() ? `<div class="meta">📝 ${esc(o.notes)}</div>` : ""}
+          ${o.validation_note ? `<div class="meta" style="color:var(--rust)">⚠️ Conferência do servidor: ${esc(o.validation_note)}</div>` : ""}
           ${o.coupon_code ? `<div class="meta">🎟️ Cupom <b>${esc(o.coupon_code)}</b> &bull; desconto de ${fmt(o.discount || 0)}</div>` : ""}
           ${waLink(o.customer_phone) ? `<div class="meta">📱 <a href="${waLink(o.customer_phone)}" target="_blank" rel="noopener" style="color:inherit">${esc(o.customer_phone)} &bull; chamar no WhatsApp</a></div>` : ""}
           <div class="btn-row">
@@ -3333,7 +3365,7 @@ on conflict (code) do nothing;
 
   // ======= METAS, COMPARATIVOS E GRÁFICO DO MÊS (Visão geral) =======
   let goalDaily = 0, goalMonthly = 0, goalsLoaded = false, goalBusy = false, goalSel = null, goalState = null;
-  const G_OFF = 3 * 3600 * 1000; // Oriximiná = UTC-3
+  const G_OFF = 9 * 3600 * 1000; // Oriximiná = UTC-3, dia de trabalho vira às 06h
   const G_WD = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
   const G_MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   const gKey = ms => new Date(ms - G_OFF).toISOString().slice(0, 10);
