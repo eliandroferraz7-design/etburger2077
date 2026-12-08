@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ET BURGER 2077 | Command Center</title>
 <link rel="icon" type="image/png" href="./logo.png">
 <meta name="robots" content="noindex, nofollow">
@@ -567,6 +567,78 @@ details.fold[open]>summary::after{content:"−"}
 }
 @media(max-width:380px){.tabbtn .ts{font-size:7px}.tabbtn .ti{font-size:15px}.app-header h1{font-size:16px}}
 
+
+/* =====================================================================
+   LAYOUT FINAL · mobile primeiro, PC em grade com menu lateral fixo
+   Esta camada vale sobre as anteriores (mesma especificidade, vem por último).
+   ===================================================================== */
+html{scroll-padding-top:64px}
+[id]{scroll-margin-top:68px}
+.panel-title{margin:2px 0 12px;font:700 19px/1.3 'Poppins',sans-serif}
+.period-bar,#foldFilter{display:none}
+#app[data-view=overview] .period-bar,#app[data-view=orders] .period-bar,#app[data-view=finance] .period-bar,
+#app[data-view=overview] #foldFilter,#app[data-view=orders] #foldFilter,#app[data-view=finance] #foldFilter{display:block}
+.period-bar{position:sticky;top:0;z-index:40;margin:0 -12px 8px;padding:8px 12px;background:var(--bg)}
+.period-bar .kpi-top{margin:0;flex-wrap:nowrap}
+.period-bar .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.period-bar .seg::-webkit-scrollbar{display:none}
+.period-bar .seg button{flex:none;min-height:36px;padding:6px 12px;white-space:nowrap}
+.pend-pill{white-space:nowrap;flex:none}
+.subnav{display:flex;gap:8px;overflow-x:auto;position:sticky;top:0;z-index:30;margin:0 -12px 12px;padding:8px 12px;background:var(--bg);scrollbar-width:none}
+.subnav::-webkit-scrollbar{display:none}
+.subnav button{flex:none;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:600 13px 'Poppins',sans-serif;white-space:nowrap}
+.subnav button:hover{border-color:var(--accent)}
+.cost-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.cost-form .wide{grid-column:1/-1}
+#ordersList{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+#ordersList:before{content:none}
+#stockList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start;margin-bottom:14px}
+#stockList>.group-card{margin:0}
+.cp-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.more-sheet{display:contents}
+.tabbtn-more{display:none}
+.tabbtn[data-tab=overview]{order:1}.tabbtn[data-tab=orders]{order:2}.tabbtn[data-tab=finance]{order:3}.tabbtn[data-tab=estoque]{order:4}
+.tabbtn[data-tab=promo]{order:5}.tabbtn[data-tab=cupons]{order:6}.tabbtn[data-tab=activity]{order:7}.tabbtn[data-tab=settings]{order:8}
+
+@media(min-width:760px){
+  #app{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:22px;row-gap:0;align-items:start;max-width:1320px;padding:20px 24px 60px}
+  #app>.app-header{grid-column:1/-1;margin-bottom:16px}
+  #app>.tabs{grid-column:1;grid-row:2/span 40;position:sticky;top:16px;left:auto;right:auto;bottom:auto;width:auto;height:auto;max-height:calc(100vh - 32px);display:flex;flex-direction:column;gap:6px;padding:10px;margin:0}
+  #app>.panel,#app>.period-bar,#app>#foldFilter,#app>.save-bar{grid-column:2;min-width:0}
+  .period-bar{margin:0 0 10px;padding:8px 0}
+  .subnav{margin:0 0 12px;padding:8px 0}
+  .global-search{display:flex}
+}
+@media(min-width:1100px){
+  #panel-overview.active{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:stretch}
+  #panel-overview>*{grid-column:1/-1;margin-bottom:0}
+  #panel-overview>#goalsCard{grid-column:1}
+  #panel-overview>#monthChartCard{grid-column:2}
+}
+@media(max-width:759px){
+  #app{display:block;max-width:none;padding:10px 12px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom,0px))}
+  .global-search{display:none}
+  .app-header p,.command-eyebrow{display:none}
+  .app-header{min-height:0}
+  .tabs{position:fixed;inset:auto 0 0 0;width:auto;height:auto;max-height:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--line);border-radius:0;background:rgba(10,20,22,.97);box-shadow:none;overflow:visible;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .tabbtn,.tabbtn-more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:54px;padding:4px 2px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:600 11px/1.2 'Poppins',sans-serif}
+  .tabbtn .ti,.tabbtn-more .ti{width:auto;height:auto;background:transparent;font-size:21px;line-height:1.1;color:inherit}
+  .tabbtn .tl{display:none}.tabbtn .ts,.tabbtn-more .ts{display:inline;font-size:11px;white-space:nowrap}
+  .tabbtn.active,.tabs:has(.more-sheet .active) .tabbtn-more,.tabbtn-more[aria-expanded=true]{background:rgba(245,184,58,.14);color:var(--accent)}
+  .tabbtn.active .ti{background:transparent;color:inherit}
+  .tabbtn[data-tab]{order:0}
+  .tabbtn-more{order:9}
+  .more-sheet{display:none;position:absolute;right:8px;bottom:calc(100% + 8px);width:min(260px,calc(100vw - 16px));padding:8px;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #000a}
+  .tabs.more-open .more-sheet{display:flex}
+  .more-sheet .tabbtn{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:8px 12px;font-size:14px}
+  .more-sheet .tabbtn .tl{display:inline}.more-sheet .tabbtn .ts{display:none}
+  .more-sheet .tabbtn .ti{font-size:18px;width:24px}
+  .more-sheet .tabbtn[data-tab=finance]{order:1}.more-sheet .tabbtn[data-tab=cupons]{order:2}.more-sheet .tabbtn[data-tab=activity]{order:3}.more-sheet .tabbtn[data-tab=settings]{order:4}
+}
+@media(max-width:559px){
+  .cp-cards{grid-template-columns:1fr 1fr}
+  .cp-cards .overview-card:last-child{grid-column:1/-1}
+}
 </style>
 <script src="https://unpkg.com/@supabase/supabase-js@2.45.0"></script>
 <style>.tbl-wrap{overflow-x:auto}.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid #363D48;text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl th{color:#AAB4C4;font-size:11px;letter-spacing:.06em}.tbl tr.tot td{font-weight:800;color:#F5C842}.tbl tr.muted td{color:#B7BEC9;font-style:italic}</style></head>
@@ -582,7 +654,7 @@ details.fold[open]>summary::after{content:"−"}
   <div id="loginError">E-mail ou senha incorretos.</div>
 </div>
 
-<div id="app">
+<div id="app" data-view="overview">
   <header class="app-header">
     <img src="./logo.png" alt="ET BURGER 2077">
     <div class="app-header-text">
@@ -598,17 +670,46 @@ details.fold[open]>summary::after{content:"−"}
 
   <nav class="tabs" aria-label="Navegação principal">
     <button class="tabbtn active" data-tab="overview" data-target=""><span class="ti" aria-hidden="true">⌂</span><span class="tl">Dashboard</span><span class="ts">Início</span></button>
-    <button class="tabbtn" data-tab="estoque"><span class="ti" aria-hidden="true">▦</span><span class="tl">Cardápio</span><span class="ts">Menu</span></button>
-    <button class="tabbtn" data-tab="promo"><span class="ti" aria-hidden="true">✳</span><span class="tl">Marketing</span><span class="ts">Marketing</span></button>
-    <button class="tabbtn" data-tab="cupons"><span class="ti" aria-hidden="true">◇</span><span class="tl">Cupons</span><span class="ts">Cupons</span></button>
-    <button class="tabbtn" data-tab="overview" data-target="ordersList"><span class="ti" aria-hidden="true">▤</span><span class="tl">Pedidos</span><span class="ts">Pedidos</span></button>
-    <button class="tabbtn" data-tab="overview" data-target="foldMargin"><span class="ti" aria-hidden="true">＄</span><span class="tl">Financeiro</span><span class="ts">Caixa</span></button>
-    <button class="tabbtn" data-tab="activity"><span class="ti" aria-hidden="true">◷</span><span class="tl">Atividade</span><span class="ts">Atividade</span></button>
-    <button class="tabbtn" data-tab="settings"><span class="ti" aria-hidden="true">⚙</span><span class="tl">Configurações</span><span class="ts">Ajustes</span></button>
+    <button class="tabbtn" data-tab="orders" data-target=""><span class="ti" aria-hidden="true">▤</span><span class="tl">Pedidos</span><span class="ts">Pedidos</span></button>
+    <button class="tabbtn" data-tab="estoque" data-target=""><span class="ti" aria-hidden="true">▦</span><span class="tl">Cardápio</span><span class="ts">Cardápio</span></button>
+    <button class="tabbtn" data-tab="promo" data-target=""><span class="ti" aria-hidden="true">✳</span><span class="tl">Marketing</span><span class="ts">Marketing</span></button>
+    <button type="button" class="tabbtn-more" id="moreBtn" aria-expanded="false" aria-haspopup="true"><span class="ti" aria-hidden="true">⋯</span><span class="ts">Mais</span></button>
+    <div class="more-sheet">
+      <button class="tabbtn" data-tab="finance" data-target=""><span class="ti" aria-hidden="true">＄</span><span class="tl">Financeiro</span><span class="ts">Financeiro</span></button>
+      <button class="tabbtn" data-tab="cupons" data-target=""><span class="ti" aria-hidden="true">◇</span><span class="tl">Cupons</span><span class="ts">Cupons</span></button>
+      <button class="tabbtn" data-tab="activity" data-target=""><span class="ti" aria-hidden="true">◷</span><span class="tl">Atividade</span><span class="ts">Atividade</span></button>
+      <button class="tabbtn" data-tab="settings" data-target=""><span class="ti" aria-hidden="true">⚙</span><span class="tl">Configurações</span><span class="ts">Ajustes</span></button>
+    </div>
   </nav>
 
+  <div class="period-bar">
+    <div class="kpi-top">
+      <div class="seg" id="periodSeg" role="group" aria-label="Período">
+        <button type="button" data-p="day" class="on">Hoje</button><button type="button" data-p="week">Semana</button><button type="button" data-p="month">Mês</button><button type="button" data-p="date">Data</button><button type="button" data-p="more">Mais ▾</button>
+      </div>
+      <span class="pend-pill" id="kPendPill" hidden>⏳ <b id="kPend">0</b> pendente<span id="kPendS">s</span></span>
+    </div>
+  </div>
+    <details class="fold" id="foldFilter"><summary>🔎 Filtro e total do período</summary>
+    <div class="admin-box cash-filter-card">
+      <div class="cash-heading"><div><h2>💰 Caixa &amp; vendas</h2><p>Consulte o faturamento e acompanhe os pedidos recebidos.</p></div><div class="cash-icon" aria-hidden="true">📊</div></div>
+      <div class="cash-filter-grid">
+        <div class="cash-field"><label for="orderPeriod">PERÍODO DA CONSULTA</label><select id="orderPeriod"><option value="day">Hoje</option><option value="date">Data específica</option><option value="week">Esta semana</option><option value="month">Este mês</option><option value="7d">Últimos 7 dias</option><option value="30d">Últimos 30 dias</option><option value="lastmonth">Mês passado</option><option value="year">Este ano</option><option value="range">Intervalo (de… até…)</option></select></div>
+        <div class="cash-field"><label for="orderDate">📅 ESCOLHER DATA</label><input id="orderDate" type="date"></div>
+        <div class="cash-field" id="rangeBox" style="display:none;grid-column:1/-1"><label>📅 DE … ATÉ</label><div style="display:flex;gap:8px"><input id="rangeFrom" type="date" aria-label="Data inicial"><input id="rangeTo" type="date" aria-label="Data final"></div></div>
+        <div class="cash-field" style="grid-column:1/-1"><button class="refresh-btn" id="exportCsv" type="button">⬇️ Exportar pedidos do período (CSV)</button></div>
+        <div class="cash-field" style="grid-column:1/-1"><button class="refresh-btn" id="refreshOrders">↻ Atualizar dados do caixa</button></div>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Faturamento no período</div>
+      <div class="big" id="totalHoje">R$ 0,00</div>
+      <p id="qtdPedidos">0 pedidos no período</p>
+    </div>
+    </details>
+
   <div class="panel" id="panel-cupons">
-    <div class="overview-cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="overview-cards cp-cards">
       <article class="overview-card"><span>🎟️ CUPONS ATIVOS</span><strong id="cpActive">0</strong><small>Valendo agora no site</small></article>
       <article class="overview-card"><span>🧾 USOS</span><strong id="cpUses">0</strong><small>Pedidos com cupom</small></article>
       <article class="overview-card"><span>💸 DESCONTO DADO</span><strong id="cpDiscount">R$ 0,00</strong><small>Total concedido</small></article>
@@ -644,6 +745,9 @@ details.fold[open]>summary::after{content:"−"}
   </div>
 
   <div class="panel" id="panel-estoque">
+    <nav class="subnav" aria-label="Seções desta aba"><button type="button" data-jump="stockList">🍔 Cardápio</button><button type="button" data-jump="newBurgerBox">➕ Novo burger</button><button type="button" data-jump="addonBox">Adicionais</button><button type="button" data-jump="ingBox">Ingredientes</button></nav>
+    <div id="stockList"></div>
+
     <section class="promo-box" id="newBurgerBox">
       <h3 id="nbTitle">➕ Novo burger</h3>
       <div class="hint">Burgers criados aqui entram no site sozinhos (em até ~15 segundos), sem mexer no código. Eles aparecem em “Burgers clássicos” na lista abaixo, onde você pode esgotar ou mudar o preço, e já podem entrar em promoções.</div>
@@ -682,13 +786,13 @@ details.fold[open]>summary::after{content:"−"}
       </div>
       <div id="ingMsg" class="save-msg" aria-live="polite"></div>
     </section>
-    <div id="stockList"></div>
   </div>
 
   <div class="panel" id="panel-promo">
+    <nav class="subnav" aria-label="Seções desta aba"><button type="button" data-jump="todaySummary">Hoje</button><button type="button" data-jump="modeSwitch">Promo do dia</button><button type="button" data-jump="featBox">Destaques</button><button type="button" data-jump="campaignManager">Campanhas</button><button type="button" data-jump="giftManager">Brindes</button><button type="button" data-jump="bundleManager">Leve 2/3/4</button></nav>
     <div class="today-summary" id="todaySummary">Carregando...</div>
 
-    <div class="mode-switch">
+    <div class="mode-switch" id="modeSwitch">
       <button type="button" class="mode-btn active" data-mode="auto">🗓️ Automática<small>Segue a agenda da semana</small></button>
       <button type="button" class="mode-btn" data-mode="manual">✋ Manual<small>Vale até você desligar</small></button>
     </div>
@@ -709,7 +813,7 @@ details.fold[open]>summary::after{content:"−"}
       </section>
     </div>
 
-    <section class="promo-box">
+    <section class="promo-box" id="featBox">
       <h3>🪐 Cards em destaque no site</h3>
       <div class="hint">Desmarque o card que você não quiser mostrar na página inicial. Salva junto com as promoções.</div>
       <label class="check-row"><input type="checkbox" id="showComboCard" checked> 🛸 Card “Combo do Dia”</label>
@@ -828,12 +932,6 @@ details.fold[open]>summary::after{content:"−"}
   </div>
 
   <div class="panel active" id="panel-overview">
-    <div class="kpi-top">
-      <div class="seg" id="periodSeg" role="group" aria-label="Período">
-        <button type="button" data-p="day" class="on">Hoje</button><button type="button" data-p="week">Semana</button><button type="button" data-p="month">Mês</button><button type="button" data-p="date">Data</button><button type="button" data-p="more">Mais ▾</button>
-      </div>
-      <span class="pend-pill" id="kPendPill" hidden>⏳ <b id="kPend">0</b> pendente<span id="kPendS">s</span></span>
-    </div>
     <div class="kpi-grid">
       <article class="kpi main"><span id="kLabel">Faturamento de hoje</span><strong id="kRevenue">R$ 0,00</strong></article>
       <article class="kpi"><span>Pedidos</span><strong id="kOrders">0</strong></article>
@@ -864,6 +962,44 @@ details.fold[open]>summary::after{content:"−"}
       <div class="mwrap" id="mWrap"></div>
       <div class="mlegend"><span><i style="background:var(--accent)"></i>Dia com vendas</span><span><i style="background:var(--green)"></i>Hoje</span><span><i style="background:var(--line-soft)"></i>Dias que ainda vêm</span><span><i style="background:var(--orange)"></i>Meta diária</span></div>
     </section>
+
+
+    <details class="fold" open><summary>📊 Gráficos</summary>
+    <section class="analytics-grid" aria-label="Gráficos do caixa">
+      <article class="analytics-card"><div class="analytics-head"><div><span class="eyebrow">VISÃO DO PERÍODO</span><h3>📈 Faturamento por dia</h3></div><span class="live-dot">DADOS REAIS</span></div><div id="revenueChart" class="chart-area"><div class="chart-empty">Carregando dados do caixa…</div></div></article>
+      <article class="analytics-card"><div class="analytics-head"><div><span class="eyebrow">DESEMPENHO</span><h3>🍔 Mais vendidos</h3></div></div><div id="itemsChart" class="chart-area"><div class="chart-empty">Aguardando pedidos do período…</div></div></article>
+      <article class="analytics-card"><div class="analytics-head"><div><span class="eyebrow">DISTRIBUIÇÃO</span><h3>💳 Formas de pagamento</h3></div></div><div id="paymentsChart" class="chart-area"><div class="chart-empty">Aguardando pedidos do período…</div></div></article>
+    </section>
+    </details>
+
+
+
+
+
+
+  </div>
+
+
+
+  <div class="panel" id="panel-orders">
+    <h2 class="panel-title">🧾 Pedidos do período</h2>
+    <div id="ordersList"></div>
+    
+  </div>
+
+  <div class="panel" id="panel-finance">
+    <h2 class="panel-title">💰 Financeiro</h2>
+    <details class="fold" open id="foldMargin"><summary>💰 Lucro e margem por lanche</summary>
+      <div class="admin-box" style="margin-top:10px">
+        <div class="hint">Segue o período escolhido lá em cima (Hoje, Semana, Mês…). Digite o <b>custo de produção</b> de cada lanche (insumos + embalagem) na coluna <b>Custo</b>; ele fica salvo.</div>
+        <div id="marginBox"><div class="chart-empty">Aguardando pedidos do período…</div></div>
+        <div class="pm-msg" id="pmMsg" aria-live="polite"></div>
+      </div>
+    </details>
+    <details class="fold" open id="foldAddons"><summary>➕ Adicionais vendidos</summary>
+      <div class="admin-box" style="margin-top:10px"><div id="addonReport"><div class="chart-empty">Aguardando pedidos do período…</div></div></div>
+    </details>
+    <details class="fold" open><summary>🏆 Mais vendidos do período</summary><div id="rankingBox"></div></details>
     <section class="admin-box" id="yearCard">
       <h3 style="margin:0 0 4px">📆 Faturamento do ano</h3>
       <small id="yearRange" style="color:#B7BEC9"></small>
@@ -875,30 +1011,6 @@ details.fold[open]>summary::after{content:"−"}
       <small style="display:block;margin-top:8px;color:#B7BEC9">O contador volta a zero sozinho quando o ciclo de 1 ano termina. Os pedidos continuam guardados no Supabase e no Histórico por mês. Exporte o CSV antes da virada para ter sua cópia.</small>
       <div class="save-msg" id="yearMsg" aria-live="polite"></div>
     </section>
-    <details class="fold" id="foldFilter"><summary>🔎 Filtro e total do período</summary>
-    <div class="admin-box cash-filter-card">
-      <div class="cash-heading"><div><h2>💰 Caixa &amp; vendas</h2><p>Consulte o faturamento e acompanhe os pedidos recebidos.</p></div><div class="cash-icon" aria-hidden="true">📊</div></div>
-      <div class="cash-filter-grid">
-        <div class="cash-field"><label for="orderPeriod">PERÍODO DA CONSULTA</label><select id="orderPeriod"><option value="day">Hoje</option><option value="date">Data específica</option><option value="week">Esta semana</option><option value="month">Este mês</option><option value="7d">Últimos 7 dias</option><option value="30d">Últimos 30 dias</option><option value="lastmonth">Mês passado</option><option value="year">Este ano</option><option value="range">Intervalo (de… até…)</option></select></div>
-        <div class="cash-field"><label for="orderDate">📅 ESCOLHER DATA</label><input id="orderDate" type="date"></div>
-        <div class="cash-field" id="rangeBox" style="display:none;grid-column:1/-1"><label>📅 DE … ATÉ</label><div style="display:flex;gap:8px"><input id="rangeFrom" type="date" aria-label="Data inicial"><input id="rangeTo" type="date" aria-label="Data final"></div></div>
-        <div class="cash-field" style="grid-column:1/-1"><button class="refresh-btn" id="exportCsv" type="button">⬇️ Exportar pedidos do período (CSV)</button></div>
-        <div class="cash-field" style="grid-column:1/-1"><button class="refresh-btn" id="refreshOrders">↻ Atualizar dados do caixa</button></div>
-      </div>
-    </div>
-    <div class="summary-card">
-      <div class="summary-label">Faturamento no período</div>
-      <div class="big" id="totalHoje">R$ 0,00</div>
-      <p id="qtdPedidos">0 pedidos no período</p>
-    </div>
-    </details>
-    <details class="fold" open><summary>📊 Gráficos</summary>
-    <section class="analytics-grid" aria-label="Gráficos do caixa">
-      <article class="analytics-card"><div class="analytics-head"><div><span class="eyebrow">VISÃO DO PERÍODO</span><h3>📈 Faturamento por dia</h3></div><span class="live-dot">DADOS REAIS</span></div><div id="revenueChart" class="chart-area"><div class="chart-empty">Carregando dados do caixa…</div></div></article>
-      <article class="analytics-card"><div class="analytics-head"><div><span class="eyebrow">DESEMPENHO</span><h3>🍔 Mais vendidos</h3></div></div><div id="itemsChart" class="chart-area"><div class="chart-empty">Aguardando pedidos do período…</div></div></article>
-      <article class="analytics-card"><div class="analytics-head"><div><span class="eyebrow">DISTRIBUIÇÃO</span><h3>💳 Formas de pagamento</h3></div></div><div id="paymentsChart" class="chart-area"><div class="chart-empty">Aguardando pedidos do período…</div></div></article>
-    </section>
-    </details>
     <details class="fold"><summary>📈 Mais detalhes do período</summary>
     <div id="extraStats"></div>
     <section id="octoberHistory" class="history-card" style="display:none">
@@ -914,24 +1026,8 @@ details.fold[open]>summary::after{content:"−"}
       <small style="display:block;margin-top:8px">Este é um resumo histórico separado, não são pedidos individuais e não altera os novos pedidos cadastrados.</small>
     </section>
     </details>
-    <details class="fold" open><summary>🏆 Mais vendidos do período</summary><div id="rankingBox"></div></details>
-    <details class="fold" open id="foldMargin"><summary>💰 Lucro e margem por lanche</summary>
-      <div class="admin-box" style="margin-top:10px">
-        <div class="hint">Segue o período escolhido lá em cima (Hoje, Semana, Mês…). Digite o <b>custo de produção</b> de cada lanche (insumos + embalagem) na coluna <b>Custo</b>; ele fica salvo.</div>
-        <div id="marginBox"><div class="chart-empty">Aguardando pedidos do período…</div></div>
-        <div class="pm-msg" id="pmMsg" aria-live="polite"></div>
-      </div>
-    </details>
-    <details class="fold" open id="foldAddons"><summary>➕ Adicionais vendidos</summary>
-      <div class="admin-box" style="margin-top:10px"><div id="addonReport"><div class="chart-empty">Aguardando pedidos do período…</div></div></div>
-    </details>
     <details class="fold" id="foldMonthly"><summary>🗓️ Histórico por mês</summary><div id="monthlyBox"><div class="empty-msg">Abra para carregar.</div></div></details>
-    <details class="fold" open><summary>🧾 Pedidos</summary>
-    <div id="ordersList"></div>
-    </details>
   </div>
-
-
 
   <div class="panel" id="panel-settings">
     <div class="settings-intro"><h2>⚙️ Configurações da operação</h2><p>Controles da loja em um só lugar. As alterações são salvas no Supabase.</p></div>
@@ -1055,6 +1151,8 @@ details.fold[open]>summary::after{content:"−"}
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     const panel = document.getElementById("panel-" + tab);
     if(panel) panel.classList.add("active");
+    const appEl=document.getElementById("app"); if(appEl) appEl.dataset.view=tab;
+    document.querySelector(".tabs")?.classList.remove("more-open");
     if(target){
       const el = document.getElementById(target);
       if(el){
@@ -1065,6 +1163,10 @@ details.fold[open]>summary::after{content:"−"}
     const sr = document.getElementById("searchResults"); if(sr) sr.classList.remove("open");
   }
   document.querySelectorAll(".tabbtn").forEach(btn => btn.addEventListener("click", () => navigatePanel(btn.dataset.tab, btn.dataset.target || "")));
+  const moreBtn=document.getElementById("moreBtn"), tabsNav=document.querySelector(".tabs");
+  moreBtn.addEventListener("click",()=>{const o=tabsNav.classList.toggle("more-open");moreBtn.setAttribute("aria-expanded",o)});
+  document.addEventListener("click",e=>{if(!e.target.closest(".tabs"))tabsNav.classList.remove("more-open")});
+  document.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>{const el=document.getElementById(b.dataset.jump);if(!el)return;if(el.tagName==="DETAILS")el.open=true;el.scrollIntoView({behavior:"smooth",block:"start"})}));
 
   // ======= BUSCA GLOBAL / ATALHO CTRL+K =======
   const globalSearch = document.getElementById("globalSearch");
@@ -1076,8 +1178,8 @@ details.fold[open]>summary::after{content:"−"}
     {label:"Cardápio e estoque",icon:"▦",tab:"estoque"},
     {label:"Promoções e campanhas",icon:"✳",tab:"promo"},
     {label:"Cupons de desconto",icon:"◇",tab:"cupons"},
-    {label:"Pedidos",icon:"▤",tab:"overview",target:"ordersList"},
-    {label:"Financeiro e margem",icon:"＄",tab:"overview",target:"foldMargin"},
+    {label:"Pedidos",icon:"▤",tab:"orders"},
+    {label:"Financeiro e margem",icon:"＄",tab:"finance",target:"foldMargin"},
     {label:"Metas e comparativos",icon:"◎",tab:"overview",target:"goalsCard"},
     {label:"Histórico de atividade",icon:"◷",tab:"activity"},
     {label:"Configurações da loja",icon:"⚙",tab:"settings"}
@@ -1128,11 +1230,11 @@ details.fold[open]>summary::after{content:"−"}
   document.getElementById("refreshActivity").addEventListener("click",loadActivity);
   document.querySelectorAll(".tabbtn").forEach(btn=>btn.addEventListener("click",()=>{
     if(btn.dataset.tab==="activity") loadActivity();
-    const section=({overview:"Painel",estoque:"Cardápio",promo:"Marketing",cupons:"Cupons",settings:"Configurações"})[btn.dataset.tab]||((btn.dataset.target==="ordersList")?"Pedidos":(btn.dataset.target==="foldMargin"?"Financeiro":"Painel"));
+    const section=({overview:"Painel",estoque:"Cardápio",promo:"Marketing",cupons:"Cupons",settings:"Configurações",orders:"Pedidos",finance:"Financeiro"})[btn.dataset.tab]||((btn.dataset.target==="ordersList")?"Pedidos":(btn.dataset.target==="foldMargin"?"Financeiro":"Painel"));
     logAdminActivity("Acessou: "+(btn.querySelector(".tl")?.textContent||btn.querySelector(".ts")?.textContent||section),section);
   }));
   document.getElementById("app").addEventListener("click",e=>{
-    const b=e.target.closest("button"); if(!b||b.classList.contains("tabbtn")||b.id==="logoutBtn"||b.id==="refreshActivity")return;
+    const b=e.target.closest("button"); if(!b||b.classList.contains("tabbtn")||b.id==="logoutBtn"||b.id==="refreshActivity"||b.id==="moreBtn"||b.hasAttribute("data-jump"))return;
     const label=(b.innerText||b.getAttribute("aria-label")||b.title||"").trim().replace(/\s+/g," ").slice(0,100);
     if(!label)return;
     const panel=document.querySelector(".panel.active");
