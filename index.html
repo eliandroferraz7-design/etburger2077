@@ -1389,12 +1389,20 @@ function buildMessage(){
   if(notes)L.push("",`📝 Observações: ${notes}`);
   return L.join("\n");
 }
+/* Conferência no servidor (função place_order, SQL da etapa 2). Deixe false até rodar a etapa 2 e testar:
+   com true, o pedido vai primeiro à função; sem ela no banco, a gravação pode se perder no celular. */
+const SERVER_CHECK=false;
 async function logOrder(order,legacy){
   if(!sb)return;
   try{
     /* 1ª tentativa: função do servidor (confere e recalcula o total). Se falhar, grava direto: pedido nunca se perde. */
-    let ok=false;
-    try{const r=await sb.rpc("place_order",{p_order:order});if(!r.error&&r.data&&r.data.ok)ok=true;else console.warn("[place_order]",r.error||r.data);}catch(e){console.warn("[place_order]",e);}
+    let ok=false,skip=!SERVER_CHECK;
+    try{if(sessionStorage.getItem("po_off")==="1")skip=true;}catch(_){}
+    if(!skip){
+      try{const r=await sb.rpc("place_order",{p_order:order});if(!r.error&&r.data&&r.data.ok)ok=true;else{console.warn("[place_order]",r.error||r.data);
+        /* função ainda não criada no banco: não tenta de novo nesta sessão, para não atrasar a gravação do pedido */
+        if(r.error&&(r.error.code==="PGRST202"||r.error.code==="42883"||r.error.status===404)){try{sessionStorage.setItem("po_off","1");}catch(_){}}}}catch(e){console.warn("[place_order]",e);}
+    }
     if(ok)return;
     let {error}=await sb.from("orders").insert([order]);if(error&&legacy){({error}=await sb.from("orders").insert([legacy]));}if(error)console.error("Erro ao registrar pedido:",error);}
   catch(e){console.error("Erro ao registrar pedido:",e);}
