@@ -1024,12 +1024,20 @@ function pickAvail(list,cur,pref){
   if(pref&&!isSoldOut(pref))return pref;
   const ok=list.find(i=>!isSoldOut(i.id));return ok?ok.id:null;
 }
+/* refri do combo: o definido; se esgotar, só lata ou mini lata (o preço do combo não muda) */
+const COMBO_SUBS=["refri","refri220"];
+function comboDrinkOptions(k){
+  const d=COMBO_DEF[k].drink;
+  if(!isSoldOut(d))return[d];
+  return COMBO_SUBS.filter(id=>getItem(id)&&!isSoldOut(id));
+}
+const comboExtra={};
 function normCombos(){
   Object.keys(comboSel).forEach(k=>{
     const s=comboSel[k],d=COMBO_DEF[k];
     s.burgers=s.burgers.map((id,i)=>pickAvail(allBurgers(),id,d.burgers[i]));
     s.fries=pickAvail(menu.fritas,s.fries,d.fries);
-    s.drink=pickAvail(drinks.filter(x=>!x.noCombo),s.drink,d.drink);
+    {const o=comboDrinkOptions(k);s.drink=o.includes(s.drink)?s.drink:(o[0]||null);}
   });
 }
 const comboActive=k=>!isComboOff(k)&&comboSel[k].burgers.every(Boolean);
@@ -1050,13 +1058,13 @@ function comboDesc(k){
 function comboNote(k){
   const s=comboSel[k],d=COMBO_DEF[k],n=[];
   if(!s.drink)n.push("🥤 Sem refrigerante disponível agora — o combo sai sem refri.");
-  else if(s.drink!==d.drink&&isSoldOut(d.drink))n.push(`🥤 ${DRINK_LABEL[d.drink]||"O refri"} está esgotado hoje — este combo sai com ${DRINK_PHRASE[s.drink]||"outro refrigerante"}.`);
+  else if(isSoldOut(d.drink))n.push(`🥤 ${DRINK_LABEL[d.drink]||"O refri"} está esgotado hoje — escolha refri em lata ou mini lata. O preço do combo não muda.`);
   if(!s.fries)n.push("🍟 Sem batata disponível agora — o combo sai sem batata.");
   return n.length?`<div class="cnote">${n.join("<br>")}</div>`:"";
 }
 function comboPrice(k){
   const s=comboSel[k];
-  const sub=s.burgers.reduce((a,id)=>a+(id?getItem(id).price:0),0)+(s.fries?getItem(s.fries).price:0)+(s.drink?getItem(s.drink).price:0);
+  const sub=s.burgers.reduce((a,id)=>a+(id?getItem(id).price:0),0)+(s.fries?getItem(s.fries).price:0)+(s.drink?getItem(COMBO_DEF[k].drink).price:0);
   const camp=liveCampaign("combo",k),fd=comboPromoFor(k),feat=fd>0&&comboActive(k);
   const r=camp?campPrice(sub,camp):null;
   const pct=r?r.pct:(feat?fd:0);
@@ -1217,6 +1225,8 @@ function addCombo(k,btn){
   const parts=[...s.burgers,s.fries,s.drink].filter(Boolean);
   const uid="combo_"+k+"_"+Date.now();
   cart[uid]={name:`${COMBOS[k].label}: ${parts.map(id=>getItem(id).name).join(" + ")}`,price:discounted,full,qty:1,parts,comboKey:k};
+  const x=comboExtra[k];
+  if(x&&x.id&&getItem(x.id)&&!isSoldOut(x.id)){const it=getItem(x.id);if(!cart[x.id])cart[x.id]={name:it.name,price:it.price,full:it.price,qty:0,parts:[it.id]};cart[x.id].qty+=x.qty;x.id="";x.qty=1;renderMenu(true);}
   updateCartUI();fly(btn);toast(COMBOS[k].label+" adicionado ao pedido");
 }
 function cartUnavailable(){return cartItems().filter(i=>(i.parts||[]).some(id=>isSoldOut(id))||(i.comboKey&&isComboOff(i.comboKey))||(i.addons||[]).some(a=>!addonOk(a.id))).map(i=>i.name);}
@@ -1535,11 +1545,18 @@ function simpleCard(it,art,desc){
 function burgerOpts(sel){return allBurgers().filter(b=>!isSoldOut(b.id)).map(b=>`<option value="${b.id}"${b.id===sel?" selected":""}>${esc(b.name)} — ${fmt(b.price)}</option>`).join("");}
 function friesOpts(sel){return menu.fritas.filter(f=>!isSoldOut(f.id)).map(f=>`<option value="${f.id}"${f.id===sel?" selected":""}>${esc(f.name)} — ${fmt(f.price)}</option>`).join("");}
 function drinkOpts(sel){return drinks.filter(d=>!d.noCombo&&!isSoldOut(d.id)).map(d=>`<option value="${d.id}"${d.id===sel?" selected":""}>${esc(d.name)} — ${fmt(d.price)}</option>`).join("");}
+function extraDrinkHtml(k){
+  const x=comboExtra[k]||(comboExtra[k]={id:"",qty:1}),ok=drinks.filter(d=>!isSoldOut(d.id));
+  if(!ok.length)return"";
+  if(x.id&&!ok.some(d=>d.id===x.id))x.id="";
+  return`<div class="cf"><label>Refri extra (preço normal, fora do combo)</label><div style="display:flex;gap:8px"><select data-cs="x" data-k="${k}" style="flex:1 1 auto"><option value="">Nenhum</option>${ok.map(d=>`<option value="${d.id}"${d.id===x.id?" selected":""}>${esc(d.name)} — ${fmt(d.price)}</option>`).join("")}</select>${x.id?`<select data-cs="xq" data-k="${k}" style="flex:0 0 78px">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===x.qty?" selected":""}>${n}x</option>`).join("")}</select>`:""}</div></div>`;
+}
 function comboCard(k){
   const c=COMBOS[k],s=comboSel[k],p=comboPrice(k);
   const sels=s.burgers.map((bid,i)=>`<div class="cf"><label>Lanche ${i+1}</label><select data-cs="b" data-k="${k}" data-slot="${i}">${burgerOpts(bid)}</select></div>`).join("")
     +(s.fries?`<div class="cf"><label>Batata</label><select data-cs="f" data-k="${k}">${friesOpts(s.fries)}</select></div>`:"")
-    +(s.drink?`<div class="cf"><label>Refrigerante</label><select data-cs="d" data-k="${k}">${drinkOpts(s.drink)}</select></div>`:"");
+    +(s.drink?`<div class="cf"><label>Refrigerante do combo</label><select data-cs="d" data-k="${k}">${comboDrinkOptions(k).map(id=>`<option value="${id}"${id===s.drink?" selected":""}>${esc(getItem(id).name)}</option>`).join("")}</select></div>`:"")
+    +extraDrinkHtml(k);
   return`<article class="card combo${p.featured?" prem":""}">
     ${p.featured?`<span class="ribbon">★ DO DIA</span>`:""}
     <div class="top"><h3>${c.label}</h3>${p.featured?`<div class="price"><span class="o">${fmt(p.subtotal)}</span><span class="p">${fmt(p.discounted)}</span></div>`:`<div class="price"><span class="p">${fmt(p.subtotal)}</span></div>`}</div>
@@ -1635,7 +1652,7 @@ grid.addEventListener("click",e=>{
 });
 grid.addEventListener("change",e=>{
   const d=e.target.dataset;if(!d||!d.cs)return;
-  if(d.cs==="b")comboSel[d.k].burgers[parseInt(d.slot,10)]=e.target.value;else if(d.cs==="f")comboSel[d.k].fries=e.target.value;else comboSel[d.k].drink=e.target.value;
+  if(d.cs==="b")comboSel[d.k].burgers[parseInt(d.slot,10)]=e.target.value;else if(d.cs==="f")comboSel[d.k].fries=e.target.value;else if(d.cs==="x"){const x=comboExtra[d.k]||(comboExtra[d.k]={id:"",qty:1});x.id=e.target.value;x.qty=1;}else if(d.cs==="xq")comboExtra[d.k].qty=parseInt(e.target.value,10)||1;else comboSel[d.k].drink=e.target.value;
   renderMenu(true);
 });
 grid.addEventListener("pointermove",e=>{
