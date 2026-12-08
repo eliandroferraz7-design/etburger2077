@@ -1649,11 +1649,12 @@ $("#tabs").addEventListener("click",e=>{
   /* aba com menos itens encurta a página e o navegador joga a tela pro rodapé: reposiciona nas abas */
   if(lenis&&lenis.resize)try{lenis.resize();}catch(_){}
   requestAnimationFrame(()=>{
-    const w=$(".tabs-wrap");if(!w)return;
-    const top=w.getBoundingClientRect().top;
-    if(top<0||top>innerHeight*.5){
-      if(lenis)lenis.scrollTo(w,{offset:-90,immediate:true});
-      else window.scrollTo({top:window.scrollY+top-90,behavior:"auto"});
+    const w=$(".tabs-wrap"),pl=$("#menuPills");if(!w||!pl)return;
+    const th=w.offsetHeight+12,top=pl.getBoundingClientRect().top;
+    /* as abas são fixas no topo: se o começo da lista ficou fora da tela, leva até ele */
+    if(top<th-6||top>innerHeight*.6){
+      if(lenis)lenis.scrollTo(pl,{offset:-th,immediate:true});
+      else window.scrollTo({top:window.scrollY+top-th,behavior:"auto"});
     }
   });
 });
