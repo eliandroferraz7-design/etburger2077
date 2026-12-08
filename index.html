@@ -1028,6 +1028,7 @@ function pickAvail(list,cur,pref){
 const CAN_IDS=["refri","refri220"];
 const COMBO_CANS={individual:1,casal:2,tripulacao:3,familia:4};
 const canOpts=()=>CAN_IDS.filter(id=>getItem(id)&&!isSoldOut(id));
+const canLabel=(k,id)=>{const n=COMBO_CANS[k]||1,t=id==="refri220"?"lata mini":"lata";return n>1?`${n} refris de ${t}`:`Refri de ${t}`;};
 const comboMainOk=k=>k!=="individual"&&!isSoldOut(COMBO_DEF[k].drink);
 const comboExtra={};
 function normCombos(){
@@ -1035,14 +1036,10 @@ function normCombos(){
     const s=comboSel[k],d=COMBO_DEF[k];
     s.burgers=s.burgers.map((id,i)=>pickAvail(allBurgers(),id,d.burgers[i]));
     s.fries=pickAvail(menu.fritas,s.fries,d.fries);
-    {const o=canOpts(),n=COMBO_CANS[k]||1,mainOk=comboMainOk(k),cur=Array.isArray(s.drinks)?s.drinks:[];
-      let mode=s.mode;
-      if(k==="individual")mode=o.length?"cans":null;
-      else if(mode==="cans"&&o.length){}
-      else if(mainOk)mode="main";
-      else mode=o.length?"cans":null;
+    {const o=canOpts(),n=COMBO_CANS[k]||1,list=(comboMainOk(k)?["main"]:[]).concat(o);
+      const mode=list.includes(s.mode)?s.mode:(list[0]||null);
       s.mode=mode;
-      s.drinks=mode==="main"?[d.drink]:(mode==="cans"?Array.from({length:n},(_,i)=>o.includes(cur[i])?cur[i]:o[0]):[]);
+      s.drinks=mode==="main"?[d.drink]:(mode?Array(n).fill(mode):[]);
       s.drink=s.drinks[0]||null;}
   });
 }
@@ -1058,13 +1055,13 @@ function friesPhrase(){
 }
 function comboDesc(k){
   const s=comboSel[k],n=COMBOS[k].burgers,parts=[`${n} lanche${n>1?"s":""} à sua escolha`];
-  if(s.fries)parts.push(friesPhrase());if(s.drink)parts.push(s.mode==="cans"?(s.drinks.length>1?`${s.drinks.length} refris de lata ou mini lata`:"refri de lata ou mini lata"):(DRINK_PHRASE[s.drink]||"refrigerante"));
+  if(s.fries)parts.push(friesPhrase());if(s.drink)parts.push(s.mode==="main"?(DRINK_PHRASE[s.drink]||"refrigerante"):canLabel(k,s.mode).toLowerCase());
   return parts.filter(Boolean).join(" + ")+" — monte do seu jeito";
 }
 function comboNote(k){
   const s=comboSel[k],d=COMBO_DEF[k],n=[];
   if(!s.drink)n.push("🥤 Sem refrigerante disponível agora — o combo sai sem refri.");
-  else if(k!=="individual"&&isSoldOut(d.drink))n.push(`🥤 ${DRINK_LABEL[d.drink]||"O refri"} está esgotado hoje — escolha ${COMBO_CANS[k]} refris de lata ou mini lata.`);
+  else if(k!=="individual"&&isSoldOut(d.drink))n.push(`🥤 ${DRINK_LABEL[d.drink]||"O refri"} está esgotado hoje — escolha ${COMBO_CANS[k]} refris de lata ou ${COMBO_CANS[k]} de lata mini.`);
   if(!s.fries)n.push("🍟 Sem batata disponível agora — o combo sai sem batata.");
   return n.length?`<div class="cnote">${n.join("<br>")}</div>`:"";
 }
@@ -1561,13 +1558,10 @@ function friesOpts(sel){return menu.fritas.filter(f=>!isSoldOut(f.id)).map(f=>`<
 function drinkOpts(sel){return drinks.filter(d=>!d.noCombo&&!isSoldOut(d.id)).map(d=>`<option value="${d.id}"${d.id===sel?" selected":""}>${esc(d.name)} — ${fmt(d.price)}</option>`).join("");}
 function drinkSelHtml(k,s){
   if(!s.drink)return"";
-  const n=COMBO_CANS[k]||1,canSel=(cur,i,lab)=>`<div class="cf"><label>${lab}</label><select data-cs="d" data-k="${k}" data-slot="${i}">${canOpts().map(id=>`<option value="${id}"${id===cur?" selected":""}>${esc(getItem(id).name)}</option>`).join("")}</select></div>`;
-  if(k==="individual")return canSel(s.drink,0,"Refrigerante");
-  let h="";
-  const modes=[];if(comboMainOk(k))modes.push(["main",getItem(COMBO_DEF[k].drink).name]);if(canOpts().length)modes.push(["cans",`${n} refris de lata ou mini lata`]);
-  h+=`<div class="cf"><label>Refrigerante</label><select data-cs="dm" data-k="${k}">${modes.map(([v,t])=>`<option value="${v}"${v===s.mode?" selected":""}>${esc(t)}</option>`).join("")}</select></div>`;
-  if(s.mode==="cans")h+=s.drinks.map((cur,i)=>canSel(cur,i,"Refri "+(i+1))).join("");
-  return h;
+  const modes=[];
+  if(comboMainOk(k))modes.push(["main",getItem(COMBO_DEF[k].drink).name]);
+  canOpts().forEach(id=>modes.push([id,canLabel(k,id)]));
+  return`<div class="cf"><label>Refrigerante</label><select data-cs="dm" data-k="${k}">${modes.map(([v,t])=>`<option value="${v}"${v===s.mode?" selected":""}>${esc(t)}</option>`).join("")}</select></div>`;
 }
 function extraDrinkHtml(k){
   const x=comboExtra[k]||(comboExtra[k]={id:"",qty:1}),ok=drinks.filter(d=>!isSoldOut(d.id));
