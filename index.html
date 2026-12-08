@@ -679,10 +679,15 @@ body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel
       <select id="paymentMethod"><option value="">Selecione...</option><option value="pix">💠 Pix</option><option value="dinheiro">💵 Dinheiro</option></select>
     </div>
     <div class="pixbox" id="pixBox">
-      <label>Chave Pix (CPF)</label>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><label style="margin:0">Valor do pedido</label><b id="pixAmt" style="font-size:20px">R$ 0,00</b></div>
+      <label>Pix copia e cola</label>
+      <div id="pixCode" style="font-family:monospace;font-size:12px;word-break:break-all;max-height:3.6em;overflow:hidden;opacity:.85;margin:4px 0 10px"></div>
+      <button type="button" id="copyPixCode" class="btn btn-p" style="width:100%;margin-bottom:8px">📋 Copiar Pix copia e cola</button>
+      <div style="font-size:12px;margin:0 0 12px">Cole no app do seu banco: o valor já vem preenchido.</div>
+      <label>Ou use a chave Pix (CPF)</label>
       <div class="k">554.195.692-72</div>
       <div style="font-size:13px;margin:0 0 10px">Nome: <b>Thaisa Silva Martins</b></div>
-      <button type="button" id="copyPix" class="btn btn-p" style="width:100%">📋 Copiar chave Pix</button>
+      <button type="button" id="copyPix" class="btn btn-p" style="width:100%">📋 Copiar só a chave</button>
       <div id="pixMsg" style="font-size:12px;margin-top:6px" aria-live="polite"></div>
     </div>
     <div class="fld" id="changeField" style="display:none"><label for="changeFor">Troco para quanto? (deixe vazio se não precisa)</label><input type="text" id="changeFor" inputmode="decimal" placeholder="Ex: 50"></div>
@@ -1317,6 +1322,7 @@ function updateDrawer(){
     else setCpMsg("⚠️ "+(t.note||"Cupom aguardando itens no pedido."),"bad");
   }
   $("#dTotal").textContent=fmt(t.total);
+  pixRefresh();
 }
 $("#dBody").addEventListener("click",e=>{
   const up=e.target.closest("[data-up]");if(up){addItem(up.dataset.up,null);return;}
@@ -1332,9 +1338,25 @@ function openDrawer(){drawerOpen=true;drawer.classList.add("open");dOv.classList
 function closeDrawer(){drawerOpen=false;drawer.classList.remove("open");dOv.classList.remove("open");if(lenis)lenis.start();}
 $("#cbOpen").onclick=openDrawer;$("#cbInfo").onclick=openDrawer;$("#navCart").onclick=openDrawer;$("#dClose").onclick=closeDrawer;dOv.onclick=closeDrawer;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawerOpen)closeDrawer();});
+const PIX_KEY="55419569272",PIX_NAME="ETBURGER2K77",PIX_CITY="ORIXIMINA";
+function pixCrc(str){let c=0xFFFF;for(let i=0;i<str.length;i++){c^=str.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF;}return c.toString(16).toUpperCase().padStart(4,"0");}
+function pixField(id,v){return id+String(v.length).padStart(2,"0")+v;}
+function pixPayload(amount){
+  const a=Math.round(Number(amount)*100)/100,hasAmt=a>0;
+  let p=pixField("00","01")+pixField("26",pixField("00","br.gov.bcb.pix")+pixField("01",PIX_KEY))+pixField("52","0000")+pixField("53","986")+(hasAmt?pixField("54",a.toFixed(2)):"")+pixField("58","BR")+pixField("59",PIX_NAME.slice(0,25))+pixField("60",PIX_CITY.slice(0,15))+pixField("62",pixField("05","***"))+"6304";
+  return p+pixCrc(p);
+}
+function pixRefresh(){
+  try{
+    const box=$("#pixBox");if(!box)return;
+    const t=orderTotals(),code=pixPayload(t.total);
+    $("#pixAmt").textContent=fmt(t.total);$("#pixCode").textContent=code;$("#pixCode").dataset.code=code;
+  }catch(e){}
+}
 const paySel=$("#paymentMethod");
-paySel.addEventListener("change",()=>{$("#changeField").style.display=paySel.value==="dinheiro"?"block":"none";$("#pixBox").style.display=paySel.value==="pix"?"block":"none";if(paySel.value!=="dinheiro")$("#changeFor").value="";});
+paySel.addEventListener("change",()=>{$("#changeField").style.display=paySel.value==="dinheiro"?"block":"none";$("#pixBox").style.display=paySel.value==="pix"?"block":"none";if(paySel.value==="pix")pixRefresh();if(paySel.value!=="dinheiro")$("#changeFor").value="";});
 $("#deliveryType").addEventListener("change",()=>{$("#addressField").style.display=$("#deliveryType").value==="delivery"?"block":"none";updateDrawer();});
+$("#copyPixCode").onclick=async()=>{const m=$("#pixMsg"),code=pixPayload(orderTotals().total);pixRefresh();try{await navigator.clipboard.writeText(code);m.textContent="✅ Pix copia e cola copiado! Cole no app do seu banco.";}catch(e){m.textContent="Não foi possível copiar automaticamente. Selecione e copie o código acima.";}};
 $("#copyPix").onclick=async()=>{const m=$("#pixMsg");try{await navigator.clipboard.writeText("55419569272");m.textContent="✅ Chave Pix copiada!";}catch(e){m.textContent="Não foi possível copiar automaticamente. Copie: 55419569272";}};
 $("#couponApplyBtn").addEventListener("click",applyCoupon);
 $("#couponInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();applyCoupon();}});
@@ -1360,6 +1382,7 @@ const PAY={pix:"Pix",dinheiro:"Dinheiro"};
 function parseMoney(s){let t=String(s||"").replace(/[^\d,.]/g,"");if(!t)return NaN;t=t.includes(",")?t.replace(/\./g,"").replace(",","."):t;return parseFloat(t);}
 function paySummary(){
   let t=PAY[paySel.value]||"";
+  if(paySel.value==="pix")t+=` (${fmt(orderTotals().total)})`;
   if(paySel.value==="dinheiro"){const raw=$("#changeFor").value.trim();t+=raw?` (troco para ${fmt(parseMoney(raw))})`:" (sem troco)";}
   return t;
 }
