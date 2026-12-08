@@ -641,7 +641,7 @@ html{scroll-padding-top:64px}
 }
 </style>
 <script src="https://unpkg.com/@supabase/supabase-js@2.45.0"></script>
-<style>.tbl-wrap{overflow-x:auto}.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid #363D48;text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl th{color:#AAB4C4;font-size:11px;letter-spacing:.06em}.tbl tr.tot td{font-weight:800;color:#F5C842}.tbl tr.muted td{color:#B7BEC9;font-style:italic}</style></head>
+<style>.tbl-wrap{overflow-x:auto}.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid #2b4c53;text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl th{color:#AAB4C4;font-size:11px;letter-spacing:.06em}.tbl tr.tot td{font-weight:800;color:#F5C842}.tbl tr.muted td{color:#B7BEC9;font-style:italic}</style></head>
 <body>
 
 <div id="loginGate">
@@ -1080,10 +1080,10 @@ html{scroll-padding-top:64px}
 
     <section class="settings-section">
       <h3>💠 Chave Pix</h3>
-      <p>Escolha qual chave o site usa no <b>Pix copia e cola</b> (o valor do pedido já vai preenchido).</p>
+      <p>Escolha qual chave o site usa no <b>Pix copia e cola</b> (o valor do pedido já vai preenchido). O site mostra ao cliente o nome de quem vai receber, conforme a chave escolhida.</p>
       <div class="field" style="margin-top:12px">
         <label class="toggle-line"><input type="radio" name="pixKeyChoice" value="cpf"> CPF — 554.195.692-72 (Thaisa Silva Martins)</label>
-        <label class="toggle-line" style="margin-top:8px"><input type="radio" name="pixKeyChoice" value="email"> E-mail — eliandroferraz7@gmail.com</label>
+        <label class="toggle-line" style="margin-top:8px"><input type="radio" name="pixKeyChoice" value="email"> E-mail — eliandroferraz7@gmail.com (Eliandro Pardauil Ferraz)</label>
       </div>
       <label class="toggle-line" style="margin-top:12px"><input id="pixShowKey" type="checkbox"> Mostrar também a chave avulsa no site (botão “Copiar só a chave”)</label>
       <div class="btn-row"><button type="button" class="save-btn" id="savePixKey">💾 Salvar chave Pix</button></div>
@@ -1120,7 +1120,7 @@ html{scroll-padding-top:64px}
   // Login de verdade: o Supabase confere e-mail e senha (nada de senha escrita no código)
   function openApp(){
     document.getElementById("loginGate").style.display = "none";
-    document.getElementById("app").style.display = "block";
+    document.getElementById("app").classList.add("app-on");
     loadStoreToggle();
     loadDeliveryFeeSetting();loadPixConfig();
     loadAddons();
@@ -2710,44 +2710,44 @@ on conflict (code) do nothing;
     wrap.querySelectorAll(".copy-order").forEach(btn=>btn.onclick=async()=>{try{await navigator.clipboard.writeText(btn.dataset.copy);btn.textContent="Copiado ✓";}catch(e){alert("Não foi possível copiar automaticamente neste navegador.");}});
     wrap.querySelectorAll(".print-order").forEach(btn=>btn.onclick=()=>{const card=btn.closest(".order-card");const clone=card.cloneNode(true);clone.querySelectorAll("button").forEach(b=>b.remove());const w=window.open("","_blank","width=600,height=700");if(!w){alert("Permita a janela de impressão no navegador.");return;}w.document.write(`<html><head><title>Pedido — ET BURGER 2077 🛸</title><meta charset="utf-8"><style>body{font:16px Arial;padding:20px;color:#111}.order-card{border:1px solid #333;padding:16px}.row1{display:flex;justify-content:space-between;font-weight:bold}.items,.meta{margin-top:10px;line-height:1.5}
   /* EXECUTIVE GRAPHITE — professional neutral theme */
-  :root{--cream:#F4F5F7;--paper:#22262D;--ink:#17191D;--rust:#4169E1;--teal:#22262D;--mustard:#4169E1;}
-  html,body{background:#17191D!important;color:#F4F5F7!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+  :root{--cream:#F4F5F7;--paper:#112328;--ink:#0a1416;--rust:#f5b83a;--teal:#112328;--mustard:#f5b83a;}
+  html,body{background:#0a1416!important;color:#F4F5F7!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
   #app{background:transparent!important;color:#F4F5F7!important;max-width:1180px!important}
   header,header h1,.headline,.group-title{font-family:Inter,ui-sans-serif,system-ui,sans-serif!important;letter-spacing:-.025em}
-  header{background:#22262D!important;border:1px solid #343A44!important;border-radius:18px!important;padding:22px!important;text-align:left!important;box-shadow:0 8px 24px #00000018!important}
+  header{background:#112328!important;border:1px solid #343A44!important;border-radius:18px!important;padding:22px!important;text-align:left!important;box-shadow:0 8px 24px #00000018!important}
   header h1{color:#F4F5F7!important;text-shadow:none!important;font-weight:750!important}
   header p,.cost-section p,.promo-box .hint,.cash-heading p,.cost-note{color:#B7BEC9!important}
   .tabs{display:flex!important;flex-wrap:wrap!important;gap:10px!important}
-  .tabbtn{background:#22262D!important;color:#D6DBE3!important;border:1px solid #3A414C!important;border-radius:10px!important;font-family:Inter,ui-sans-serif,system-ui,sans-serif!important;font-weight:650!important;box-shadow:none!important}
-  .tabbtn.active{background:#4169E1!important;color:#fff!important;border-color:#4169E1!important}
-  .panel,.admin-box,.stat-box,.stat-list,.order-card,.promo-box,.cost-section,.sql-box,.stock-row,.schedule-details>summary,.analytics-card,.summary-card,#octoberHistory{background:#22262D!important;color:#F4F5F7!important;border:1px solid #363D48!important;border-radius:14px!important;box-shadow:0 5px 18px #00000012!important}
+  .tabbtn{background:#112328!important;color:#D6DBE3!important;border:1px solid #2b4c53!important;border-radius:10px!important;font-family:Inter,ui-sans-serif,system-ui,sans-serif!important;font-weight:650!important;box-shadow:none!important}
+  .tabbtn.active{background:#f5b83a!important;color:#fff!important;border-color:#f5b83a!important}
+  .panel,.admin-box,.stat-box,.stat-list,.order-card,.promo-box,.cost-section,.sql-box,.stock-row,.schedule-details>summary,.analytics-card,.summary-card,#octoberHistory{background:#112328!important;color:#F4F5F7!important;border:1px solid #2b4c53!important;border-radius:14px!important;box-shadow:0 5px 18px #00000012!important}
   .admin-box,.stat-box,.stat-list,.order-card,.promo-box,.cost-section,.sql-box,.stock-row,.analytics-card{padding:18px!important}
-  .summary-card{background:#252B35!important;text-align:left!important;border-color:#3C4657!important}
-  .summary-card .big,.stat-box .v,.stat-line b{color:#8EABFF!important}
+  .summary-card{background:#173038!important;text-align:left!important;border-color:#2b4c53!important}
+  .summary-card .big,.stat-box .v,.stat-line b{color:#f5c85a!important}
   .summary-card .summary-label,.stat-box .k,.stat-line,.stat-list h3,.stock-row .name,.cash-field label,.cost-form label{color:#D8DDE6!important}
   .summary-card p,.order-card .items,.order-card .meta,.stat-box .k,.chart-foot{color:#B7BEC9!important}
-  #octoberHistory{border-color:#3A414C!important}#octoberHistory h3,#octoberHistory p,#octoberHistory small,#octoberHistory div,#octoberHistory div h3{color:#E6EAF0!important}
-  input,select,textarea,.stock-price,.admin-box textarea{background:#17191D!important;color:#F4F5F7!important;border:1px solid #414956!important;border-radius:9px!important}
+  #octoberHistory{border-color:#2b4c53!important}#octoberHistory h3,#octoberHistory p,#octoberHistory small,#octoberHistory div,#octoberHistory div h3{color:#E6EAF0!important}
+  input,select,textarea,.stock-price,.admin-box textarea{background:#0a1416!important;color:#F4F5F7!important;border:1px solid #2b4c53!important;border-radius:9px!important}
   input::placeholder,textarea::placeholder{color:#929BA9!important}
-  input:focus,select:focus,textarea:focus{outline:2px solid #4169E155!important;border-color:#6688F0!important}
+  input:focus,select:focus,textarea:focus{outline:2px solid #f5b83a55!important;border-color:#f5b83a!important}
   button,.price-save,.save-btn,.cost-btn,.refresh-btn,.group-btn{font-family:Inter,ui-sans-serif,system-ui,sans-serif!important;font-weight:650!important;border-radius:9px!important;box-shadow:none!important}
-  .save-btn,.cost-btn,.refresh-btn,.price-save,.group-btn{background:#4169E1!important;color:#fff!important;border:1px solid #4169E1!important}
-  #loginGate{background:#17191D!important}
+  .save-btn,.cost-btn,.refresh-btn,.price-save,.group-btn{background:#f5b83a!important;color:#fff!important;border:1px solid #f5b83a!important}
+  #loginGate{background:#0a1416!important}
   #loginGate h1{color:#F4F5F7!important}
-  #loginGate input{background:#22262D!important;color:#F4F5F7!important;border:1px solid #414956!important}
-  #loginGate button{background:#4169E1!important;color:#fff!important;border:1px solid #4169E1!important;box-shadow:none!important}
+  #loginGate input{background:#112328!important;color:#F4F5F7!important;border:1px solid #2b4c53!important}
+  #loginGate button{background:#f5b83a!important;color:#fff!important;border:1px solid #f5b83a!important;box-shadow:none!important}
   #loginError{color:#F28B82!important}
-  .group-card{background:#22262D!important;border:1px solid #363D48!important;box-shadow:none!important}
-  .group-head,.group-title{color:#F4F5F7!important}.group-count{color:#9DB4FF!important}
-  .analytics-card{background:#22262D!important;border-color:#363D48!important}
+  .group-card{background:#112328!important;border:1px solid #2b4c53!important;box-shadow:none!important}
+  .group-head,.group-title{color:#F4F5F7!important}.group-count{color:#f5c85a!important}
+  .analytics-card{background:#112328!important;border-color:#2b4c53!important}
   .analytics-head h3{color:#F4F5F7!important}.eyebrow{color:#AAB4C4!important}
   .live-dot{background:#1D3428!important;color:#A7E0BA!important;border:1px solid #315B40!important}
-  .chart-track{background:#343B46!important}.chart-fill{background:#6688F0!important}.chart-value{color:#B9C9FF!important}
-  .empty-msg,.chart-empty{background:#1B1F25!important;color:#D8DDE6!important;border-color:#414956!important}
-  .switch .slider{background:#414956!important;border-color:#17191D!important}input:checked + .slider{background:#4169E1!important}
-  .cash-icon{background:#4169E1!important;color:#fff!important}
-  .schedule-details[open]>summary{background:#292F39!important;border-color:#4169E1!important}
-  a{color:#9DB4FF!important}
+  .chart-track{background:#1f3a40!important}.chart-fill{background:#f5b83a!important}.chart-value{color:#f5c85a!important}
+  .empty-msg,.chart-empty{background:#1B1F25!important;color:#D8DDE6!important;border-color:#2b4c53!important}
+  .switch .slider{background:#2b4c53!important;border-color:#0a1416!important}input:checked + .slider{background:#f5b83a!important}
+  .cash-icon{background:#f5b83a!important;color:#fff!important}
+  .schedule-details[open]>summary{background:#292F39!important;border-color:#f5b83a!important}
+  a{color:#f5c85a!important}
   @media(max-width:650px){#app{padding:12px 10px 44px!important}header{padding:18px!important;border-radius:14px!important}.admin-box,.stat-box,.stat-list,.order-card,.promo-box,.cost-section,.sql-box,.stock-row,.analytics-card{padding:14px!important}.summary-card .big{font-size:clamp(30px,7vw,42px)!important}}
 
 
@@ -2771,6 +2771,19 @@ on conflict (code) do nothing;
   #panel-settings #storeOpenBtn,#panel-settings #storeCloseBtn{margin-top:8px!important}
   #panel-settings .schedule-details{margin-top:16px!important}
   @media(max-width:720px){.overview-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.fee-row{flex-direction:column;align-items:stretch}}
+
+/* ===== paleta ET Burger unificada + hierarquia de botões ===== */
+.tabbtn.active{color:#1b1405!important}
+.save-btn,.cost-btn,.price-save,.group-btn,#loginGate button{color:#1b1405!important}
+.refresh-btn{background:transparent!important;color:#f5b83a!important;border:1px solid #f5b83a!important}
+.save-btn.danger{background:#e8602c!important;border-color:#e8602c!important;color:#fff!important}
+.save-btn.ok{background:#7fd35a!important;border-color:#7fd35a!important;color:#10200a!important}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f5b83a!important;outline-offset:2px}
+
+/* ===== layout: #app só aparece após o login (classe), sem display inline anulando o grid ===== */
+#app.app-on{display:block}
+@media(min-width:760px){#app.app-on{display:grid}#app>.tabs{flex-wrap:nowrap!important;gap:6px!important;z-index:20;background:#112328!important}}
+@media(max-width:759px){#app.app-on{display:block}}
 </style></head><body>${clone.outerHTML}<script>window.onload=()=>{window.print();window.close()}<\/script></body></html>`);w.document.close();});
     wrap.querySelectorAll(".delete-order").forEach(btn=>btn.onclick=async()=>{const card=btn.closest(".order-card");const id=card.dataset.orderId;if(!id){alert("Este pedido não tem um identificador reconhecido; não foi excluído.");return;}if(!confirm("Excluir este pedido? Essa ação pode afetar seus relatórios. Confirme somente se tiver certeza."))return;const {error}=await supabaseClient.from("orders").delete().eq("id",id);if(error){alert("Não foi possível excluir. Execute o SQL de permissões e confira se o painel está autenticado.");return;}card.remove();loadOrders();});
   }
