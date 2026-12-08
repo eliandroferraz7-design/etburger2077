@@ -1079,6 +1079,18 @@ html{scroll-padding-top:64px}
     </section>
 
     <section class="settings-section">
+      <h3>💠 Chave Pix</h3>
+      <p>Escolha qual chave o site usa no <b>Pix copia e cola</b> (o valor do pedido já vai preenchido).</p>
+      <div class="field" style="margin-top:12px">
+        <label class="toggle-line"><input type="radio" name="pixKeyChoice" value="cpf"> CPF — 554.195.692-72 (Thaisa Silva Martins)</label>
+        <label class="toggle-line" style="margin-top:8px"><input type="radio" name="pixKeyChoice" value="email"> E-mail — eliandroferraz7@gmail.com</label>
+      </div>
+      <label class="toggle-line" style="margin-top:12px"><input id="pixShowKey" type="checkbox"> Mostrar também a chave avulsa no site (botão “Copiar só a chave”)</label>
+      <div class="btn-row"><button type="button" class="save-btn" id="savePixKey">💾 Salvar chave Pix</button></div>
+      <div id="pixKeyMsg" class="save-msg" aria-live="polite"></div>
+    </section>
+
+    <section class="settings-section">
       <h3>📋 Cardápio e promoções</h3>
       <p>Gerencie os produtos na aba <b>Cardápio</b> e as ofertas na aba <b>Promoções</b>.</p>
       <button type="button" class="refresh-btn" id="goMenu">🍔 Abrir cardápio</button>
@@ -1110,7 +1122,7 @@ html{scroll-padding-top:64px}
     document.getElementById("loginGate").style.display = "none";
     document.getElementById("app").style.display = "block";
     loadStoreToggle();
-    loadDeliveryFeeSetting();
+    loadDeliveryFeeSetting();loadPixConfig();
     loadAddons();
     loadCustomMenu().catch(() => {}).then(() => loadStock()).catch(() => {}).then(loadPromos);
     loadFeaturedBurgerChoice();
@@ -1623,6 +1635,25 @@ html{scroll-padding-top:64px}
     msg.textContent=error?"Não foi possível salvar. Confira as permissões da tabela settings.":"Taxas salvas! Normal "+fmt(fee)+" · madrugada "+fmt(late)+" a partir de "+from+".";
   };
   document.getElementById("goMenu").onclick=()=>document.querySelector('[data-tab="estoque"]').click();
+
+  // Chave Pix usada no site (settings.pix_config = {active:"cpf"|"email", showKey:boolean})
+  async function loadPixConfig(){
+    if(!document.getElementById("savePixKey"))return;
+    const {data}=await supabaseClient.from("settings").select("value").eq("key","pix_config").maybeSingle();
+    const v=(data&&data.value&&typeof data.value==="object")?data.value:{};
+    const active=v.active==="email"?"email":"cpf";
+    document.querySelector('input[name="pixKeyChoice"][value="'+active+'"]').checked=true;
+    document.getElementById("pixShowKey").checked=v.showKey===true;
+  }
+  document.getElementById("savePixKey").onclick=async()=>{
+    const msg=document.getElementById("pixKeyMsg");
+    const sel=document.querySelector('input[name="pixKeyChoice"]:checked');
+    if(!sel){msg.textContent="Escolha uma das chaves.";return;}
+    const value={active:sel.value,showKey:document.getElementById("pixShowKey").checked};
+    const {error}=await supabaseClient.from("settings").upsert({key:"pix_config",value,updated_at:new Date().toISOString()},{onConflict:"key"});
+    msg.textContent=error?"Não foi possível salvar. Confira as permissões da tabela settings.":"Chave Pix salva! O site passa a usar "+(sel.value==="email"?"o e-mail":"o CPF")+".";
+    if(!error&&typeof logAdminActivity==="function")try{logAdminActivity("Chave Pix alterada para "+(sel.value==="email"?"e-mail":"CPF"),"Configurações");}catch(e){}
+  };
 
   function overrideExpired(ts){
     if(!ts)return false;const t=new Date(ts).getTime();if(!Number.isFinite(t))return false;

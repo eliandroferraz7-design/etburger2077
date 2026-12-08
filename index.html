@@ -684,10 +684,12 @@ body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel
       <div id="pixCode" style="font-family:monospace;font-size:12px;word-break:break-all;max-height:3.6em;overflow:hidden;opacity:.85;margin:4px 0 10px"></div>
       <button type="button" id="copyPixCode" class="btn btn-p" style="width:100%;margin-bottom:8px">📋 Copiar Pix copia e cola</button>
       <div style="font-size:12px;margin:0 0 12px">Cole no app do seu banco: o valor já vem preenchido.</div>
-      <label>Ou use a chave Pix (CPF)</label>
-      <div class="k">554.195.692-72</div>
-      <div style="font-size:13px;margin:0 0 10px">Nome: <b>Thaisa Silva Martins</b></div>
+      <div id="pixKeyBlock" style="display:none">
+      <label id="pixKeyLbl">Ou use a chave Pix (CPF)</label>
+      <div class="k" id="pixKeyShow">554.195.692-72</div>
+      <div id="pixHolder" style="font-size:13px;margin:0 0 10px">Nome: <b>Thaisa Silva Martins</b></div>
       <button type="button" id="copyPix" class="btn btn-p" style="width:100%">📋 Copiar só a chave</button>
+      </div>
       <div id="pixMsg" style="font-size:12px;margin-top:6px" aria-live="polite"></div>
     </div>
     <div class="fld" id="changeField" style="display:none"><label for="changeFor">Troco para quanto? (deixe vazio se não precisa)</label><input type="text" id="changeFor" inputmode="decimal" placeholder="Ex: 50"></div>
@@ -929,7 +931,12 @@ function nextOpening(){
   return new Date(Date.now()+864e5);
 }
 
-const SETTING_KEYS=["featured_burger","spotlight_visibility","store_override","store_schedule","store_open","promos","custom_menu","promo_campaigns","gift_promos","bundle_promos","delivery_fee","delivery_fee_late","delivery_late_from","addons_enabled"];
+const PIX_KEYS={
+  cpf:{key:"55419569272",label:"CPF",show:"554.195.692-72",holder:"Thaisa Silva Martins"},
+  email:{key:"eliandroferraz7@gmail.com",label:"e-mail",show:"eliandroferraz7@gmail.com",holder:""}
+};
+let pixActive="cpf",pixShowKey=false;
+const SETTING_KEYS=["featured_burger","spotlight_visibility","store_override","store_schedule","store_open","promos","custom_menu","promo_campaigns","gift_promos","bundle_promos","delivery_fee","delivery_fee_late","delivery_late_from","addons_enabled","pix_config"];
 function applyCustomMenu(v){
   v=v||{};
   const list=(Array.isArray(v.burgers)?v.burgers:[]).filter(b=>b&&b.id&&b.name&&Number(b.price)>0&&!BUILTIN.has(String(b.id)));
@@ -964,6 +971,8 @@ async function loadRemote(){
       if(S.delivery_fee_late!==undefined&&S.delivery_fee_late!==null){const n=Number(S.delivery_fee_late);if(Number.isFinite(n)&&n>=0)deliveryFeeLate=n;}
       if(typeof S.delivery_late_from==="string"&&/^\d{1,2}:\d{2}$/.test(S.delivery_late_from))lateFrom=S.delivery_late_from;
       addonsOn=S.addons_enabled===true;
+      if(S.pix_config&&typeof S.pix_config==="object"){pixActive=PIX_KEYS[S.pix_config.active]?S.pix_config.active:"cpf";pixShowKey=S.pix_config.showKey===true;}
+      pixRefresh();
       if(S.promos)promos=normPromos(S.promos);
       promoCampaigns=Array.isArray(S.promo_campaigns)?S.promo_campaigns:[];
       giftPromos=Array.isArray(S.gift_promos)?S.gift_promos:[];
@@ -972,7 +981,7 @@ async function loadRemote(){
   }catch(e){console.warn("Falha ao carregar dados remotos",e);}
 }
 function applyPrices(){ALL().forEach(it=>{if(Object.prototype.hasOwnProperty.call(catalog,it.id))it.price=catalog[it.id];});}
-const stateSig=()=>JSON.stringify([addonsOn,addons,stock,promos,catalog,remoteOpen,remoteSched,customSig,giftPromos,bundlePromos,promoCampaigns,featured,vis,deliveryFee,deliveryFeeLate,lateFrom]);
+const stateSig=()=>JSON.stringify([addonsOn,addons,stock,promos,catalog,remoteOpen,remoteSched,customSig,giftPromos,bundlePromos,promoCampaigns,featured,vis,deliveryFee,deliveryFeeLate,lateFrom,pixActive,pixShowKey]);
 
 /* ================== PROMOÇÕES ================== */
 function todaySched(){
@@ -1338,12 +1347,13 @@ function openDrawer(){drawerOpen=true;drawer.classList.add("open");dOv.classList
 function closeDrawer(){drawerOpen=false;drawer.classList.remove("open");dOv.classList.remove("open");if(lenis)lenis.start();}
 $("#cbOpen").onclick=openDrawer;$("#cbInfo").onclick=openDrawer;$("#navCart").onclick=openDrawer;$("#dClose").onclick=closeDrawer;dOv.onclick=closeDrawer;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawerOpen)closeDrawer();});
-const PIX_KEY="55419569272",PIX_NAME="ETBURGER2K77",PIX_CITY="ORIXIMINA";
+const PIX_NAME="ETBURGER2K77",PIX_CITY="ORIXIMINA";
+const pixCur=()=>PIX_KEYS[pixActive]||PIX_KEYS.cpf;
 function pixCrc(str){let c=0xFFFF;for(let i=0;i<str.length;i++){c^=str.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF;}return c.toString(16).toUpperCase().padStart(4,"0");}
 function pixField(id,v){return id+String(v.length).padStart(2,"0")+v;}
 function pixPayload(amount){
   const a=Math.round(Number(amount)*100)/100,hasAmt=a>0;
-  let p=pixField("00","01")+pixField("26",pixField("00","br.gov.bcb.pix")+pixField("01",PIX_KEY))+pixField("52","0000")+pixField("53","986")+(hasAmt?pixField("54",a.toFixed(2)):"")+pixField("58","BR")+pixField("59",PIX_NAME.slice(0,25))+pixField("60",PIX_CITY.slice(0,15))+pixField("62",pixField("05","***"))+"6304";
+  let p=pixField("00","01")+pixField("26",pixField("00","br.gov.bcb.pix")+pixField("01",pixCur().key))+pixField("52","0000")+pixField("53","986")+(hasAmt?pixField("54",a.toFixed(2)):"")+pixField("58","BR")+pixField("59",PIX_NAME.slice(0,25))+pixField("60",PIX_CITY.slice(0,15))+pixField("62",pixField("05","***"))+"6304";
   return p+pixCrc(p);
 }
 function pixRefresh(){
@@ -1351,13 +1361,19 @@ function pixRefresh(){
     const box=$("#pixBox");if(!box)return;
     const t=orderTotals(),code=pixPayload(t.total);
     $("#pixAmt").textContent=fmt(t.total);$("#pixCode").textContent=code;$("#pixCode").dataset.code=code;
+    const k=pixCur();
+    $("#pixKeyBlock").style.display=pixShowKey?"block":"none";
+    $("#pixKeyLbl").textContent="Ou use a chave Pix ("+k.label+")";
+    $("#pixKeyShow").textContent=k.show;
+    $("#pixHolder").style.display=k.holder?"block":"none";
+    if(k.holder)$("#pixHolder").innerHTML="Nome: <b></b>",$("#pixHolder").querySelector("b").textContent=k.holder;
   }catch(e){}
 }
 const paySel=$("#paymentMethod");
 paySel.addEventListener("change",()=>{$("#changeField").style.display=paySel.value==="dinheiro"?"block":"none";$("#pixBox").style.display=paySel.value==="pix"?"block":"none";if(paySel.value==="pix")pixRefresh();if(paySel.value!=="dinheiro")$("#changeFor").value="";});
 $("#deliveryType").addEventListener("change",()=>{$("#addressField").style.display=$("#deliveryType").value==="delivery"?"block":"none";updateDrawer();});
 $("#copyPixCode").onclick=async()=>{const m=$("#pixMsg"),code=pixPayload(orderTotals().total);pixRefresh();try{await navigator.clipboard.writeText(code);m.textContent="✅ Pix copia e cola copiado! Cole no app do seu banco.";}catch(e){m.textContent="Não foi possível copiar automaticamente. Selecione e copie o código acima.";}};
-$("#copyPix").onclick=async()=>{const m=$("#pixMsg");try{await navigator.clipboard.writeText("55419569272");m.textContent="✅ Chave Pix copiada!";}catch(e){m.textContent="Não foi possível copiar automaticamente. Copie: 55419569272";}};
+$("#copyPix").onclick=async()=>{const m=$("#pixMsg"),k=pixCur().key;try{await navigator.clipboard.writeText(k);m.textContent="✅ Chave Pix copiada!";}catch(e){m.textContent="Não foi possível copiar automaticamente. Copie: "+k;}};
 $("#couponApplyBtn").addEventListener("click",applyCoupon);
 $("#couponInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();applyCoupon();}});
 function updateHours(){$("#hoursNote").style.display=isOpen()?"none":"block";}
