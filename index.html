@@ -19,7 +19,36 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bangers&family=Oswald:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap">
-<noscript><style>#loader{display:none!important}</style></noscript>
+<noscript><style>#loader{display:none!important}
+/* ===== extras: brilho holográfico, ping, rastreio, segredos ===== */
+.card::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.4) 48%,rgba(94,196,184,.3) 52%,transparent 65%);transform:translateX(-130%);transition:transform .8s var(--ease);mix-blend-mode:soft-light}
+.card:hover::before{transform:translateX(130%)}
+.nav-logo img,#heroLogo,footer img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.ping{position:fixed;width:10px;height:10px;border:2px solid var(--mustard);border-radius:50%;pointer-events:none;z-index:3500;transform:translate(-50%,-50%);animation:ping .6s ease-out forwards}
+@keyframes ping{to{width:72px;height:72px;opacity:0}}
+.done-card{position:relative;overflow:hidden}
+.done-card>*:not(.dbeam){position:relative}
+.dbeam{position:absolute;left:50%;top:0;width:150px;height:100%;margin-left:-75px;background:linear-gradient(to bottom,rgba(190,255,255,.6),rgba(190,255,255,0));clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);opacity:0;animation:dbeam 1.8s .2s ease-out forwards}
+@keyframes dbeam{30%{opacity:1}100%{opacity:.25}}
+.trk{font:700 12px 'Oswald',sans-serif;letter-spacing:2px;opacity:.9;margin:-2px 0 10px}.trk b{color:var(--mustard)}
+.rain{position:fixed;top:-40px;z-index:3200;pointer-events:none;font-size:28px;animation:rain 2.6s linear forwards}
+@keyframes rain{to{transform:translateY(112vh) rotate(360deg)}}
+.flyby{position:fixed;top:18vh;left:-220px;width:180px;z-index:3200;pointer-events:none;animation:flyby 3.4s ease-in-out forwards}
+@keyframes flyby{50%{transform:translate(55vw,-30px) rotate(6deg)}100%{transform:translate(calc(100vw + 420px),20px) rotate(-4deg)}}
+.shoot{position:fixed;top:12vh;right:-50px;width:36px;height:36px;z-index:90;border:0;background:radial-gradient(circle,#fff 0 3px,transparent 4px);cursor:pointer;animation:shoot 2.6s linear forwards}
+.shoot::after{content:"";position:absolute;left:18px;top:17px;width:100px;height:2px;background:linear-gradient(90deg,rgba(255,255,255,.9),transparent);transform:rotate(-27deg);transform-origin:left}
+@keyframes shoot{to{transform:translate(-115vw,58vh)}}
+
+/* ===== hero no PC: tudo cabe na tela (painel de próxima abertura visível) ===== */
+@media (min-width:761px){
+  .hero-logo{width:clamp(90px,min(19vw,15vh),210px)}
+  .hero-title{font-size:clamp(40px,min(11.5vw,17vh),158px)}
+  .hero-title .line{white-space:nowrap}
+  .hero-copy{padding:clamp(64px,11vh,96px) 20px clamp(36px,7vh,104px)}
+  .hero-sub{max-width:720px;margin:clamp(8px,1.6vh,18px) auto clamp(8px,1.6vh,20px)}
+  .hero-copy .launch{margin:clamp(8px,1.6vh,14px) auto clamp(10px,1.8vh,18px)}
+}
+</style></noscript>
 <style>
 :root{
   --cream:#EDE1C8;--cream-2:#E4D5B0;--paper:#F4EAD3;--ink:#1A1410;
@@ -680,6 +709,7 @@ body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel
     </div>
     <div class="pixbox" id="pixBox">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><label style="margin:0">Valor do pedido</label><b id="pixAmt" style="font-size:20px">R$ 0,00</b></div>
+      <div style="font-size:14px;margin:0 0 10px">Quem vai receber: <b id="pixPayee">Thaisa Silva Martins</b></div>
       <label>Pix copia e cola</label>
       <div id="pixCode" style="font-family:monospace;font-size:12px;word-break:break-all;max-height:3.6em;overflow:hidden;opacity:.85;margin:4px 0 10px"></div>
       <button type="button" id="copyPixCode" class="btn btn-p" style="width:100%;margin-bottom:8px">📋 Copiar Pix copia e cola</button>
@@ -769,6 +799,93 @@ const UFO=`<svg viewBox="0 0 340 190" xmlns="http://www.w3.org/2000/svg" aria-hi
 <circle class="lt" style="animation-delay:.75s" cx="223" cy="124" r="8" fill="#E8A93A" stroke="${INK}" stroke-width="3"/>
 <circle class="lt" style="animation-delay:1s" cx="276" cy="112" r="8" fill="#E8A93A" stroke="${INK}" stroke-width="3"/>
 <path d="M122 138Q170 158 218 138L206 150Q170 164 134 150Z" fill="${INK}"/>
+</svg>`;
+/* nave do segredo (segurar a logo) */
+const NAVE=`<svg viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;width:100%;height:auto;overflow:visible">
+<style>
+.nv-l{animation:nvL 1.2s linear infinite}@keyframes nvL{0%,100%{opacity:1}50%{opacity:.25}}
+.nv-feixe{animation:nvF 1.6s ease-in-out infinite}@keyframes nvF{50%{opacity:.55}}
+.nv-lanche{animation:nvC 4.2s ease-in-out .9s both}@keyframes nvC{0%,8%,31%,40%,63%,72%,100%{transform:translateY(0)}16%,22%,48%,54%,80%,86%{transform:translateY(-27px)}}
+.nv-m1,.nv-m2,.nv-m3{opacity:0;animation:nvM .01s linear forwards}.nv-m1{animation-delay:1.75s}.nv-m2{animation-delay:3.1s}.nv-m3{animation-delay:4.45s}@keyframes nvM{to{opacity:1}}
+.nv-boca{transform-box:fill-box;transform-origin:center;animation:nvB .34s ease-in-out 2s 3,nvB .34s ease-in-out 3.35s 3,nvB .34s ease-in-out 4.7s 4}@keyframes nvB{50%{transform:scale(.7,2.6)}}
+.nv-olhos{transform-box:fill-box;transform-origin:center;animation:nvO 2.6s linear infinite}@keyframes nvO{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+</style>
+<defs>
+<linearGradient id="nvMetal" x1="0" x2="1"><stop offset="0" stop-color="#3a424c"/><stop offset=".18" stop-color="#9aa6b3"/><stop offset=".34" stop-color="#eef3f7"/><stop offset=".5" stop-color="#8b96a3"/><stop offset=".72" stop-color="#c3ccd5"/><stop offset="1" stop-color="#2c333c"/></linearGradient>
+<linearGradient id="nvSombra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+<linearGradient id="nvBaixo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d7783"/><stop offset=".5" stop-color="#2e353e"/><stop offset="1" stop-color="#12161b"/></linearGradient>
+<radialGradient id="nvCabine" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="#2f7f78"/><stop offset="1" stop-color="#07151c"/></radialGradient>
+<radialGradient id="nvVidro" cx=".42" cy=".35" r=".7"><stop offset=".55" stop-color="#bff6ff" stop-opacity=".02"/><stop offset=".88" stop-color="#9fe8f5" stop-opacity=".2"/><stop offset="1" stop-color="#dffcff" stop-opacity=".55"/></radialGradient>
+<radialGradient id="nvPele" cx=".4" cy=".3" r=".78"><stop offset="0" stop-color="#d5dbd8"/><stop offset=".6" stop-color="#949e9d"/><stop offset="1" stop-color="#525c5f"/></radialGradient>
+<radialGradient id="nvOlho" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#34424d"/><stop offset=".45" stop-color="#06090c"/><stop offset="1" stop-color="#000"/></radialGradient>
+<radialGradient id="nvLuz"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#ffd978"/><stop offset="1" stop-color="#e8791a"/></radialGradient>
+<linearGradient id="nvRaio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9ffd9" stop-opacity=".7"/><stop offset="1" stop-color="#7fd35a" stop-opacity="0"/></linearGradient>
+<radialGradient id="nvPao" cx=".4" cy=".25" r=".85"><stop offset="0" stop-color="#ffd28a"/><stop offset=".6" stop-color="#d98a2e"/><stop offset="1" stop-color="#8f4f16"/></radialGradient>
+<mask id="nvMordida" maskUnits="userSpaceOnUse" x="230" y="170" width="140" height="90">
+<rect x="230" y="170" width="140" height="90" fill="#fff"/>
+<g class="nv-m1" fill="#000"><circle cx="292" cy="185" r="11"/><circle cx="306" cy="183" r="12"/></g>
+<g class="nv-m2" fill="#000"><circle cx="321" cy="188" r="13"/><circle cx="308" cy="198" r="10"/></g>
+<g class="nv-m3" fill="#000"><circle cx="278" cy="190" r="13"/><circle cx="293" cy="201" r="11"/></g>
+</mask>
+</defs>
+
+<path class="nv-feixe" d="M252 322H348L430 440H170Z" fill="url(#nvRaio)"/>
+<path d="M180 248C180 108 232 38 300 38S420 108 420 248Z" fill="url(#nvCabine)"/>
+
+<!-- o grey -->
+<path d="M240 252Q244 200 282 192H318Q356 200 360 252Z" fill="url(#nvPele)"/>
+<path d="M288 170H312L315 198H285Z" fill="#707a7c"/>
+<path d="M300 58C346 58 366 88 362 114C358 142 326 180 300 182C274 180 242 142 238 114C234 88 254 58 300 58Z" fill="url(#nvPele)"/>
+<g class="nv-olhos">
+<path d="M250 108C264 103 291 119 294 144C274 150 250 132 250 108Z" fill="url(#nvOlho)"/>
+<path d="M350 108C336 103 309 119 306 144C326 150 350 132 350 108Z" fill="url(#nvOlho)"/>
+<ellipse cx="262" cy="117" rx="6" ry="3.5" fill="#fff" opacity=".85" transform="rotate(32 262 117)"/><ellipse cx="324" cy="120" rx="6" ry="3.5" fill="#fff" opacity=".85" transform="rotate(-32 324 120)"/>
+</g>
+<path d="M296 154l-1 5M304 154l1 5" stroke="#3d4648" stroke-width="2.5" stroke-linecap="round"/>
+<ellipse class="nv-boca" cx="300" cy="169" rx="10" ry="2.6" fill="#252b2e"/>
+
+<!-- o hambúrguer e as mãos -->
+<g class="nv-lanche">
+<g mask="url(#nvMordida)">
+<path d="M256 212Q258 182 300 182T344 212Z" fill="url(#nvPao)"/>
+<g fill="#fff0c9"><ellipse cx="278" cy="196" rx="3.5" ry="2" transform="rotate(-25 278 196)"/><ellipse cx="297" cy="191" rx="3.5" ry="2"/><ellipse cx="318" cy="195" rx="3.5" ry="2" transform="rotate(20 318 195)"/><ellipse cx="308" cy="203" rx="3.5" ry="2"/><ellipse cx="287" cy="205" rx="3.5" ry="2" transform="rotate(15 287 205)"/></g>
+<path d="M253 213q8-6 16 0t16 0t16 0t16 0t16 0t14 0l-3 8H257Z" fill="#69ad35"/>
+<rect x="258" y="217" width="84" height="6" rx="3" fill="#d6361f"/>
+<rect x="254" y="222" width="92" height="14" rx="7" fill="#4e2a18"/>
+<path d="M256 222H344L330 226L322 237L314 226H280L272 233L264 226Z" fill="#ffc23d"/>
+<path d="M258 236H342Q342 249 326 249H274Q258 249 258 236Z" fill="url(#nvPao)"/>
+</g>
+<g fill="none" stroke="#8d9797" stroke-linecap="round">
+<path d="M232 256Q232 232 253 232M368 256Q368 232 347 232" stroke-width="13"/>
+<path d="M251 229q12-9 24-5M251 235q14-3 26 3M250 240q10 3 18 11M349 229q-12-9-24-5M349 235q-14-3-26 3M350 240q-10 3-18 11" stroke-width="6.5"/>
+</g>
+</g>
+
+<!-- cúpula de vidro -->
+<path d="M180 248C180 108 232 38 300 38S420 108 420 248Z" fill="url(#nvVidro)" stroke="#d8fbff" stroke-opacity=".65" stroke-width="2.5"/>
+<path d="M200 196C202 124 232 74 272 55" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="9" stroke-linecap="round"/>
+<path d="M395 150Q404 178 405 208" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>
+
+<!-- casco -->
+<path d="M15 268C60 318 190 340 300 340S540 318 585 268Z" fill="url(#nvBaixo)"/>
+<path d="M180 244C122 247 38 254 15 268C40 300 160 316 300 316S560 300 585 268C562 254 478 247 420 244C400 270 200 270 180 244Z" fill="url(#nvMetal)"/>
+<path d="M15 268C40 300 160 316 300 316S560 300 585 268C548 290 430 303 300 303S52 290 15 268Z" fill="url(#nvSombra)"/>
+<g stroke="#27303a" stroke-opacity=".4" stroke-width="1.5" fill="none"><path d="M403 247L579 273"/><path d="M384 256L528 294"/><path d="M347 262L428 308"/><path d="M300 264L300 313"/><path d="M253 262L172 308"/><path d="M216 256L72 294"/><path d="M197 247L21 273"/></g>
+<path d="M180 244C200 270 400 270 420 244" fill="none" stroke="url(#nvMetal)" stroke-width="10"/>
+<path d="M181 249C204 273 396 273 419 249" fill="none" stroke="#1d232b" stroke-opacity=".7" stroke-width="2.5"/>
+<ellipse cx="46" cy="278" rx="9.0" ry="6.0" fill="url(#nvLuz)" class="nv-l" style="animation-delay:-0.00s"/>
+<ellipse cx="71" cy="289" rx="10.4" ry="7.0" fill="url(#nvLuz)" class="nv-l" style="animation-delay:-0.11s"/>
+<ellipse cx="113" cy="298" rx="11.7" ry="7.8" fill="url(#nvLuz)" class="nv-l" style="animation-delay:-0.22s"/>
+<ellipse cx="167" cy="305" rx="12.7" ry="8.5" fill="url(#nvLuz)" class="nv-l" style="animation-delay:-0.33s"/>
+<ellipse cx="231" cy="309" rx="13.3" ry="8.9" fill="url(#nvLuz)" class="nv-l" style="animation-delay:-0.44s"/>
+<ellipse cx="300" cy="311" rx="13.5" ry="9.0" fill="url(#nvLuz)" class="nv-l" style="animation-delay:-0.55s"/>
+<ellipse cx="369" cy="309" rx="13.3" ry="8.9" fill="url(#nvLuz)" class="nv-l" style="animation-delay:-0.66s"/>
+<ellipse cx="433" cy="305" rx="12.7" ry="8.5" fill="url(#nvLuz)" class="nv-l" style="animation-delay:-0.77s"/>
+<ellipse cx="487" cy="298" rx="11.7" ry="7.8" fill="url(#nvLuz)" class="nv-l" style="animation-delay:-0.88s"/>
+<ellipse cx="529" cy="289" rx="10.4" ry="7.0" fill="url(#nvLuz)" class="nv-l" style="animation-delay:-0.99s"/>
+<ellipse cx="554" cy="278" rx="9.0" ry="6.0" fill="url(#nvLuz)" class="nv-l" style="animation-delay:-1.10s"/>
+<ellipse cx="300" cy="328" rx="62" ry="10" fill="#0d1116" stroke="#79838f" stroke-width="2"/>
+<ellipse class="nv-feixe" cx="300" cy="329" rx="44" ry="6" fill="#c6ffe0"/>
 </svg>`;
 const LY={
   bunB:(y,h)=>`<rect x="30" y="${y}" width="240" height="${h}" rx="10" fill="#D9953B" stroke="${INK}" stroke-width="3"/>`,
@@ -933,7 +1050,7 @@ function nextOpening(){
 
 const PIX_KEYS={
   cpf:{key:"55419569272",label:"CPF",show:"554.195.692-72",holder:"Thaisa Silva Martins"},
-  email:{key:"eliandroferraz7@gmail.com",label:"e-mail",show:"eliandroferraz7@gmail.com",holder:""}
+  email:{key:"eliandroferraz7@gmail.com",label:"e-mail",show:"eliandroferraz7@gmail.com",holder:"Eliandro Pardauil Ferraz"}
 };
 let pixActive="cpf",pixShowKey=false;
 const SETTING_KEYS=["featured_burger","spotlight_visibility","store_override","store_schedule","store_open","promos","custom_menu","promo_campaigns","gift_promos","bundle_promos","delivery_fee","delivery_fee_late","delivery_late_from","addons_enabled","pix_config"];
@@ -1362,6 +1479,7 @@ function pixRefresh(){
     const t=orderTotals(),code=pixPayload(t.total);
     $("#pixAmt").textContent=fmt(t.total);$("#pixCode").textContent=code;$("#pixCode").dataset.code=code;
     const k=pixCur();
+    $("#pixPayee").textContent=k.holder;
     $("#pixKeyBlock").style.display=pixShowKey?"block":"none";
     $("#pixKeyLbl").textContent="Ou use a chave Pix ("+k.label+")";
     $("#pixKeyShow").textContent=k.show;
@@ -1473,7 +1591,7 @@ function sendOrder(){
 }
 function showDone(){
   const o=document.createElement("div");o.className="done";
-  o.innerHTML=`<div class="done-card" role="dialog" aria-live="polite">${UFO}<h4>Abdução confirmada!</h4><p>Seu pedido foi enviado para a nave-mãe. Continue a conversa no WhatsApp para acompanhar.</p><button type="button">Voltar ao cardápio</button></div>`;
+  o.innerHTML=`<div class="done-card" role="dialog" aria-live="polite"><i class="dbeam"></i>${UFO}<h4>Abdução confirmada!</h4><div class="trk">CÓDIGO DE RASTREIO <b>ET-${String(Date.now()%10000).padStart(4,"0")}</b></div><p>Seu pedido foi enviado para a nave-mãe. Continue a conversa no WhatsApp para acompanhar.</p><button type="button">Voltar ao cardápio</button></div>`;
   const close=()=>{o.remove();closeDrawer();};
   o.onclick=e=>{if(e.target===o||e.target.tagName==="BUTTON")close();};
   document.body.appendChild(o);setTimeout(()=>{if(o.isConnected)close();},9000);
@@ -1916,6 +2034,44 @@ function finishLoader(){
   addEventListener("focus",refresh);
 })();
 
+
+  /* ===== segredos (0/4) + ping de clique ===== */
+  (function(){
+    let f={};try{f=JSON.parse(localStorage.getItem("et_secrets")||"{}");}catch(e){}
+    const K=["neon","konami","nave","estrela"];
+    const found=k=>{if(f[k])return;f[k]=1;try{localStorage.setItem("et_secrets",JSON.stringify(f));}catch(e){}
+      const n=K.filter(x=>f[x]).length;setTimeout(()=>toast(n>=4?"🛸 Todos os segredos encontrados! Você é da tripulação.":"👽 Segredo "+n+"/4 encontrado"),900);};
+    const add=(cls,html,ms,st)=>{const d=document.createElement("div");d.className=cls;if(html)d.innerHTML=html;if(st)d.style.cssText=st;document.body.appendChild(d);setTimeout(()=>d.remove(),ms);return d;};
+    new MutationObserver(()=>{if(document.body.classList.contains("alt"))found("neon");}).observe(document.body,{attributes:true,attributeFilter:["class"]});
+    const rainFx=()=>{for(let n=0;n<22;n++){const d=document.createElement("div");d.className="rain";d.textContent="🍔";d.style.cssText="position:fixed;top:-40px;left:"+Math.random()*96+"vw;font-size:28px;z-index:3200;pointer-events:none;animation:none";document.body.appendChild(d);
+        if(d.animate)d.animate([{transform:"translateY(0) rotate(0deg)"},{transform:"translateY(112vh) rotate(360deg)"}],{duration:2200+Math.random()*1200,delay:Math.random()*1200,easing:"linear",fill:"forwards"});setTimeout(()=>d.remove(),5200);}};
+    const flyFx=()=>{const d=add("flyby","",4200,"position:fixed;top:18vh;left:-220px;width:180px;z-index:3200;pointer-events:none;animation:none");d.innerHTML=NAVE;const v=d.firstChild;if(v&&v.style)v.style.width="100%";
+        if(d.animate)d.animate([{transform:"translate(0,0)"},{transform:"translate(55vw,-30px) rotate(6deg)",offset:.5},{transform:"translate(calc(100vw + 420px),20px) rotate(-4deg)"}],{duration:3400,easing:"ease-in-out",fill:"forwards"});};
+    console.info("[ET] segredos ativos v3");
+    const seq=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","KeyB","KeyA"];let i=0;
+    const konami=e=>{const c=e.code||"";i=(c===seq[i])?i+1:(c===seq[0]?1:0);
+      if(i===seq.length){i=0;rainFx();found("konami");}};
+    document.addEventListener("keydown",konami,true);
+    /* versão celular: deslizar ↑ ↑ ↓ ↓ ← → ← → e tocar 2 vezes (B, A) */
+    const need=["u","u","d","d","l","r","l","r","t","t"];let j=0,gt=0,tx=0,ty=0;
+    document.addEventListener("touchstart",e=>{const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;},{passive:true});
+    document.addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty,ax=Math.abs(dx),ay=Math.abs(dy);
+      const d=(ax<14&&ay<14)?"t":(ax>ay?(ax>50?(dx<0?"l":"r"):null):(ay>50?(dy<0?"u":"d"):null));
+      if(!d)return;const now=Date.now();if(now-gt>5000)j=0;gt=now;
+      j=(d===need[j])?j+1:(d===need[0]?1:0);
+      if(j===need.length){j=0;rainFx();found("konami");}},{passive:true});
+    let lp=null,sx=0,sy=0;const stop=()=>clearTimeout(lp);
+    $$(".nav-logo img,#heroLogo,footer img").forEach(el=>{
+      el.draggable=false;
+      ["dragstart","contextmenu","selectstart"].forEach(ev=>el.addEventListener(ev,e=>e.preventDefault()));
+      el.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;stop();lp=setTimeout(()=>{flyFx();found("nave");},3000);});
+      el.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-sx)>14||Math.abs(e.clientY-sy)>14)stop();});
+      ["pointerup","pointercancel"].forEach(ev=>el.addEventListener(ev,stop));});
+    if(!RM){const star=()=>{if(!document.hidden){const b=document.createElement("button");b.className="shoot";b.setAttribute("aria-label","Estrela cadente");b.style.top=(8+Math.random()*30)+"vh";
+        b.onclick=()=>{b.remove();toast("☄️ Você pegou uma estrela cadente!");found("estrela");};document.body.appendChild(b);setTimeout(()=>b.remove(),2700);}
+      setTimeout(star,25000+Math.random()*20000);};setTimeout(star,12000);
+      addEventListener("pointerdown",e=>{add("ping","",650,"left:"+e.clientX+"px;top:"+e.clientY+"px");});}
+  })();
 })();
 </script>
 </body>
