@@ -561,15 +561,6 @@ body.navhid .tabs-wrap{top:var(--pbh,0px)}
 .tab.on small{background:var(--ink);color:var(--mustard)}
 .tab.hot::after{content:"";position:absolute;top:3px;right:5px;width:9px;height:9px;border-radius:50%;background:#e23a1c;border:2px solid var(--paper)}
 @media (max-width:480px){.tab{padding:8px 13px;font-size:14px}}
-/* celular: as 4 abas sempre visíveis e botões grandes para o toque */
-@media (max-width:600px){
-  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;overflow:visible}
-  .tab{flex-direction:column;justify-content:center;width:100%;justify-self:stretch;gap:3px;min-width:0;min-height:58px;padding:6px 2px;font-size:clamp(12px,3.6vw,15px);border-radius:16px}
-  .tab small{position:absolute;top:3px;right:6px;min-width:18px;height:18px}
-  .tab.hot::after{right:auto;left:8px}
-  .tab-ind{border-radius:16px}
-  .hero-ctas .btn{width:min(100%,320px);min-height:58px;justify-content:center;text-align:center;font-size:18px}
-}
 
 /* ===== título de categoria + cards com imagem no topo ===== */
 .cat-h{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin:18px 0 10px;padding-bottom:10px;border-bottom:2px dashed rgba(26,20,16,.3)}
