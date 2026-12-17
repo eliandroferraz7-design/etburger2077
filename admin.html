@@ -639,6 +639,43 @@ html{scroll-padding-top:64px}
   .cp-cards{grid-template-columns:1fr 1fr}
   .cp-cards .overview-card:last-child{grid-column:1/-1}
 }
+
+/* =====================================================================
+   TELAS GRANDES (PC / monitor largo)
+   - O painel passa a ocupar a tela (antes travava em 1320px, sobrando
+     muito espaço vazio nas laterais).
+   - Em telas maiores tudo cresce proporcionalmente (zoom automático).
+   - Abaixo de 1280px nada muda: tablet e celular ficam como estavam.
+   ===================================================================== */
+body{overflow-x:clip}
+img,svg,video,canvas{max-width:100%}
+
+@media(min-width:1280px){
+  :root{--z:1.05}
+  body{zoom:var(--z);min-height:calc(100vh / var(--z))}
+  #app{max-width:min(1800px,100%);padding:22px 32px 70px;grid-template-columns:224px minmax(0,1fr);column-gap:28px}
+  #app>.tabs{max-height:calc((100vh - 32px) / var(--z))}
+  .mplot{height:400px}
+  .stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #ordersList{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+}
+@media(min-width:1500px){
+  :root{--z:1.15}
+  .mplot{height:430px}
+}
+@media(min-width:1800px){
+  :root{--z:1.3}
+  #panel-overview.active{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
+}
+@media(min-width:2200px){
+  :root{--z:1.5}
+}
+@media(min-width:2800px){
+  :root{--z:1.8}
+}
+@media(min-width:3400px){
+  :root{--z:2.2}
+}
 </style>
 <script src="https://unpkg.com/@supabase/supabase-js@2.45.0"></script>
 <style>.tbl-wrap{overflow-x:auto}.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid #2b4c53;text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl th{color:#AAB4C4;font-size:11px;letter-spacing:.06em}.tbl tr.tot td{font-weight:800;color:#F5C842}.tbl tr.muted td{color:#B7BEC9;font-style:italic}</style></head>
