@@ -578,6 +578,7 @@ body.navhid .tabs-wrap{top:var(--pbh,0px)}
 }
 </style>
 <script src="https://unpkg.com/@supabase/supabase-js@2.45.0"></script>
+<script>if(!(window.supabase&&window.supabase.createClient)){document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"><\/script>');}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
@@ -1167,12 +1168,15 @@ function applyCustomMenu(v){
     menu.classica.splice(idx,0,item);
   });
 }
+let loadSeq=0,remoteReady=false;
 async function loadRemote(){
-  if(!sb)return;
+  if(!sb)return false;
+  const seq=++loadSeq;
   try{
     const [st,se,ad]=await Promise.all([sb.from("stock").select("*"),sb.from("settings").select("key,value,updated_at").in("key",SETTING_KEYS),sb.from("addons").select("*").order("display_order")]);
+    if(seq!==loadSeq)return false;
     if(ad.error)console.warn("[adicionais] não foi possível ler a tabela addons:",ad.error.code,ad.error.message);
-    addons=(!ad.error&&Array.isArray(ad.data))?ad.data.map(a=>({...a,selling_price:Number(a.selling_price)||0,cost_price:Number(a.cost_price)||0,portion_quantity:Number(a.portion_quantity)||1,max_quantity:Math.max(1,Number(a.max_quantity)||3)})):[];
+    if(!ad.error&&Array.isArray(ad.data))addons=ad.data.map(a=>({...a,selling_price:Number(a.selling_price)||0,cost_price:Number(a.cost_price)||0,portion_quantity:Number(a.portion_quantity)||1,max_quantity:Math.max(1,Number(a.max_quantity)||3)}));
     if(!st.error&&st.data){stock={};catalog={};st.data.forEach(r=>{stock[r.item_id]=r.available;if(r.price!==null&&r.price!==undefined&&r.price!=="")catalog[r.item_id]=Number(r.price);});}
     if(!se.error&&se.data){
       const S={},U={};se.data.forEach(r=>{S[r.key]=r.value;U[r.key]=r.updated_at;});
@@ -1194,9 +1198,13 @@ async function loadRemote(){
       giftPromos=Array.isArray(S.gift_promos)?S.gift_promos:[];
       bundlePromos=Array.isArray(S.bundle_promos)?S.bundle_promos:[];
     }
-  }catch(e){console.warn("Falha ao carregar dados remotos",e);}
+    const ok=!st.error&&!se.error&&!ad.error;
+    if(st.error||se.error)console.warn("[remoto] leitura incompleta",st.error||se.error);
+    if(ok)remoteReady=true;
+    return ok;
+  }catch(e){console.warn("Falha ao carregar dados remotos",e);return false;}
 }
-function applyPrices(){ALL().forEach(it=>{if(Object.prototype.hasOwnProperty.call(catalog,it.id))it.price=catalog[it.id];});}
+function applyPrices(){ALL().forEach(it=>{if(it.basePrice===undefined)it.basePrice=it.price;it.price=Object.prototype.hasOwnProperty.call(catalog,it.id)&&Number.isFinite(catalog[it.id])?catalog[it.id]:it.basePrice;});}
 const stateSig=()=>JSON.stringify([addonsOn,addons,stock,promos,catalog,remoteOpen,remoteSched,customSig,giftPromos,bundlePromos,promoCampaigns,featured,vis,deliveryFee,deliveryFeeLate,lateFrom,pixActive,pixShowKey]);
 
 /* ================== PROMOÇÕES ================== */
@@ -1993,9 +2001,14 @@ function renderAll(quiet){
 }
 let stT;function refreshST(){if(!A)return;clearTimeout(stT);stT=setTimeout(()=>ScrollTrigger.refresh(),150);}
 
+let refreshing=false;
 async function refresh(){
+  if(refreshing)return;refreshing=true;
+  try{await refresh_();}finally{refreshing=false;}
+}
+async function refresh_(){
   const before=stateSig();
-  await loadRemote();applyPrices();
+  const ok=await loadRemote();if(!ok&&!remoteReady)return;applyPrices();
   if(stateSig()!==before){
     let removed=0;
     Object.keys(cart).forEach(k=>{const i=cart[k];if((i.parts||[]).some(id=>isSoldOut(id))||(i.comboKey&&isComboOff(i.comboKey))){delete cart[k];removed++;}});
@@ -2215,7 +2228,7 @@ function finishLoader(){
   setupAlt();sizeStars();addEventListener("resize",()=>{sizeStars();measure();moveInd();});document.fonts&&document.fonts.ready.then(()=>moveInd());
   let n=0;const num=$("#ldNum"),barEl=$("#ldBar");
   const tick=setInterval(()=>{n=Math.min(92,n+Math.random()*9);num.textContent=Math.round(n);barEl.style.width=n+"%";},90);
-  const ready=Promise.race([loadRemote(),sleep(2800)]);
+  const ready=(async()=>{for(let i=0;i<4;i++){if(await Promise.race([loadRemote(),sleep(5000).then(()=>false)]))return;await sleep(700);}})();
   await Promise.all([ready,sleep(1100)]);
   applyPrices();renderAll(true);updateStatus();loadSaved();
   if(A){try{setupScroll();renderMenu();}catch(e){console.error("Erro nas animações",e);document.documentElement.classList.remove("anim");}}
@@ -2226,6 +2239,7 @@ function finishLoader(){
   requestAnimationFrame(loop);
   setInterval(updateStatus,1000);
   setInterval(()=>{if(!document.hidden)refresh();},15000);
+  if(!remoteReady){const fast=setInterval(()=>{if(remoteReady){clearInterval(fast);return;}refresh();},3000);}
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
   addEventListener("focus",refresh);
 })();
