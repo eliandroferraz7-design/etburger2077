@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ET BURGER 2077 — Sabor de outro mundo</title>
-<meta name="theme-color" content="#0A1420">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#030303">
 <meta name="description" content="ET BURGER 2077 — Sabor de outro mundo. Peça pelo WhatsApp e confira nosso cardápio.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ET BURGER 2077 — Sabor de outro mundo">
@@ -437,28 +438,78 @@ footer .fine{font-size:11.5px;color:#8a8175;letter-spacing:2px;margin-top:14px}
 .done-card p{font:500 15px/1.5 'Oswald',sans-serif;opacity:.92;margin-bottom:18px}
 .done-card button{font:700 15px 'Oswald',sans-serif;background:var(--mustard);color:var(--ink);border:2px solid var(--ink);border-radius:30px;padding:12px 22px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
 
-/* ===== tema alternativo (easter egg: 3 toques na logo) ===== */
-body.alt{--ink:#05050a;--rust:#ff003c;--rust-2:#cc0030;--teal:#0e0e1a;--teal-2:#08080f;--mustard:#00f0ff;--mustard-2:#00c8d6;--space:#07070d;--cream:#eaf0f7;--cream-2:#9aa3bd;--paper:#fffbd0}
-body.alt .nebula{background:radial-gradient(ellipse 60% 50% at 18% 18%,rgba(255,0,60,.30),transparent 60%),radial-gradient(ellipse 60% 60% at 86% 72%,rgba(0,240,255,.22),transparent 60%)}
-body.alt .planet{background:radial-gradient(circle at 50% 0%,#ff5c7c 0,#8a0f3a 24%,#2a0f3d 52%,#07070d 82%);box-shadow:0 -12px 70px rgba(0,240,255,.6),inset 0 28px 70px rgba(0,240,255,.25)}
-body.alt .planet::after{filter:hue-rotate(150deg)}
-body.alt .ufo svg,body.alt .ld-ufo svg,body.alt .done-card svg{filter:hue-rotate(-30deg) saturate(1.4)}
-body.alt .beam{background:linear-gradient(to bottom,rgba(200,255,255,.9),rgba(0,240,255,.35) 55%,rgba(0,240,255,0))}
-body.alt .flash{background:#e8ffff}
-body.alt .horizon{background:radial-gradient(ellipse 55% 90% at 50% 100%,rgba(0,240,255,.5),transparent 70%)}
-body.alt .horizon::before{background:#fcee09}
-body.alt .menu{background-color:#fcee09}
-body.alt .tabs-wrap{background:#fffde8}
-body.alt .card{background:#fffde8}
-body.alt .card.prem{background:linear-gradient(180deg,#fff7b8,#fffde8)}
-body.alt .menu-title{text-shadow:5px 5px 0 #ff003c}
-body.alt .launch{box-shadow:0 0 28px rgba(0,240,255,.25)}
-body.alt .anat-art .glow{background:radial-gradient(circle,rgba(0,240,255,.3),transparent 65%)}
-body.alt .hero-title .acc{text-shadow:5px 5px 0 #8a0f3a}
-body.alt .visit h2 span{text-shadow:6px 6px 0 #8a0f3a}
-body.alt .drawer{background:#0a0a12}
-body.alt .fld select,body.alt .fld input[type=text],body.alt .fld input[type=tel],body.alt .fld textarea{background:#12121c}
-.alt-fx{position:fixed;inset:0;z-index:3000;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(0,240,255,.3) 0 2px,transparent 2px 6px),#fcee09}
+/* ===== cardápio: vidro escuro sobre o espaço ===== */
+
+/* ===== tema 3 (3 toques na logo): preto espacial profundo + mostarda, cards de vidro ===== */
+body.alt2{--ink:#0a0a0a;--rust:#e0561f;--rust-2:#c04812;--teal:#16181c;--teal-2:#0b0c0e;--mustard:#E8A93A;--mustard-2:#D89424;--space:#000;--cream:#EDE1C8;--cream-2:#9a9384;--paper:#000}
+body.alt2 .nebula{background:radial-gradient(ellipse 55% 45% at 14% 14%,rgba(232,169,58,.11),transparent 62%),radial-gradient(ellipse 60% 55% at 88% 70%,rgba(70,80,170,.16),transparent 64%),radial-gradient(ellipse 45% 40% at 50% 100%,rgba(232,169,58,.07),transparent 70%),linear-gradient(115deg,transparent 34%,rgba(237,225,200,.035) 50%,transparent 66%)}
+body.alt2 .planet{background:radial-gradient(circle at 50% 0%,#3d2c14 0,#1b130b 20%,#08080b 50%,#000 80%);box-shadow:0 -12px 70px rgba(232,169,58,.45),inset 0 28px 70px rgba(232,169,58,.16)}
+body.alt2 .beam{background:linear-gradient(to bottom,rgba(255,236,190,.85),rgba(232,169,58,.3) 55%,rgba(232,169,58,0))}
+body.alt2 .flash{background:#fff7e0}
+body.alt2 .horizon{height:clamp(50px,8vw,110px);background:radial-gradient(ellipse 55% 90% at 50% 100%,rgba(232,169,58,.35),transparent 70%)}
+body.alt2 .horizon::before{display:none}
+body.alt2 .nav.solid{background:rgba(0,0,0,.7);border-bottom-color:rgba(237,225,200,.12)}
+body.alt2 .hero-title{text-shadow:0 0 36px rgba(232,169,58,.22)}
+body.alt2 .hero-title .acc{text-shadow:0 0 30px rgba(232,169,58,.55)}
+body.alt2 .menu-title{color:#EDE1C8;text-shadow:0 0 28px rgba(232,169,58,.45)}
+body.alt2 .visit h2 span{text-shadow:0 0 30px rgba(232,169,58,.4)}
+body.alt2 .done-card h4{text-shadow:none}
+body.alt2 .launch{background:rgba(0,0,0,.7)}
+body.alt2 .anat-art .glow{background:radial-gradient(circle,rgba(232,169,58,.22),transparent 65%)}
+body.alt2 .menu{background:transparent;color:#EDE1C8}
+body.alt2 .menu-eye,body.alt2 .tier-h .k{color:#E8A93A}
+body.alt2 .tabs-wrap{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-color:rgba(237,225,200,.14);border-width:1px 0}
+body.alt2 .tabs-wrap.stuck{box-shadow:0 8px 24px rgba(0,0,0,.5)}
+body.alt2 .tab{color:#EDE1C8}
+body.alt2 .tab:hover{color:#E8A93A}
+body.alt2 .tab.on,body.alt2 .tab.on:hover{color:#0a0a0a}
+body.alt2 .tab-ind{border-color:transparent;box-shadow:none}
+body.alt2 .pill{border-color:transparent}
+body.alt2 .cat-h,body.alt2 .tier-h .s{border-bottom:1px dashed rgba(232,169,58,.3)}
+body.alt2 .cat-s,body.alt2 .tier-h .s{color:rgba(237,225,200,.62)}
+body.alt2 .card{background:rgba(255,255,255,.035);border-color:rgba(237,225,200,.16);box-shadow:none}
+body.alt2 .card:hover{background:rgba(232,169,58,.06);border-color:rgba(232,169,58,.55);box-shadow:0 0 32px rgba(232,169,58,.12)}
+body.alt2 .card::after{background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),rgba(232,169,58,.16),transparent 45%)}
+body.alt2 .card.prem{background:linear-gradient(180deg,rgba(232,169,58,.10),rgba(255,255,255,.02));border-color:rgba(232,169,58,.6)}
+body.alt2 .card.t1{border-left-color:#D89424}
+body.alt2 .card.t2{border-left-color:#e0561f}
+@media (min-width:761px){
+body.alt2 .card:not(.combo) .card-art{background:rgba(232,169,58,.06);border-bottom-color:rgba(237,225,200,.12)}
+}
+body.alt2 .card p,body.alt2 .dos{color:rgba(237,225,200,.68)}
+body.alt2 .price .o{color:rgba(237,225,200,.45)}
+body.alt2 .price .p{color:#E8A93A}
+body.alt2 .bdg{color:#0a0a0a;border-color:transparent;box-shadow:none}
+body.alt2 .add{background:#E8A93A;color:#0a0a0a;border-color:transparent;box-shadow:none}
+body.alt2 .add:hover{background:#f3bd5c;box-shadow:0 0 18px rgba(232,169,58,.4)}
+body.alt2 .add:active{transform:scale(.97);box-shadow:none}
+body.alt2 .add.alt{background:transparent;color:#EDE1C8;border:1px solid rgba(232,169,58,.6);box-shadow:none}
+body.alt2 .add.alt:hover{background:rgba(232,169,58,.14);box-shadow:none}
+body.alt2 .cf select{background:rgba(0,0,0,.5);color:#EDE1C8;border-color:rgba(237,225,200,.2)}
+body.alt2 .send{border-color:transparent;box-shadow:0 0 24px rgba(224,86,31,.35)}
+body.alt2 .toast{border-color:rgba(232,169,58,.4)}
+body.alt2 .done-card{background:rgba(8,8,10,.92);border:1px solid rgba(232,169,58,.5);box-shadow:0 0 40px rgba(232,169,58,.15)}
+body.alt2 .drawer{background:#050506}
+body.alt2 .pz{background:#050506}
+body.alt2 .fld select,body.alt2 .fld input[type=text],body.alt2 .fld input[type=tel],body.alt2 .fld textarea{background:#0c0c0f;border-color:rgba(237,225,200,.2)}
+body.alt2 .tab small{background:rgba(237,225,200,.16);color:#EDE1C8}
+body.alt2 .tab.on small{background:#0a0a0a;color:#E8A93A}
+body.alt2 .tab.hot::after{border-color:#000}
+body.alt2 .cat-t,body.alt2 .tier-h .t,body.alt2 .card h3{color:#EDE1C8}
+body.alt2 .card .tg2,body.alt2 .dos b{color:#E8A93A}
+body.alt2 .card.promo{border-color:rgba(232,169,58,.55)}
+body.alt2 .card-art svg{filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+body.alt2 .off{background:var(--rust);color:var(--cream)}
+body.alt2 .ribbon{border:0;color:var(--cream)}
+body.alt2 .dsc{border-color:#000}
+body.alt2 .cf label{color:#EDE1C8}
+body.alt2 .cnote{background:rgba(232,169,58,.10);border:1px dashed rgba(232,169,58,.5);color:#f3d9a0}
+body.alt2 .empty{color:rgba(237,225,200,.6)}
+body.alt2 .upsell{border-color:#E8A93A;background:rgba(232,169,58,.07)}
+body.alt2 .pixbox{border-color:#E8A93A;background:rgba(232,169,58,.1)}
+.alt-fx{position:fixed;inset:0;z-index:3000;pointer-events:none;opacity:0}
+.alt-fx.f-gold{background:radial-gradient(circle at 50% 50%,rgba(232,169,58,.3),transparent 60%),#000}
+.alt-fx.f-base{background:radial-gradient(circle at 50% 50%,#fff7e0,#EDE1C8)}
 .alt-fx.run{animation:altfx .8s ease-out}
 @keyframes altfx{0%{opacity:.85}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){
@@ -576,6 +627,120 @@ body.navhid .tabs-wrap{top:var(--pbh,0px)}
   .card:not(.combo) .card-art svg{width:min(150px,55%)}
   .card:not(.combo) .card-body{padding:14px 16px 16px}
 }
+
+
+/* ===== cards de transmissões no tema preto (alt2) ===== */
+body.alt2 .deal{background:rgba(255,255,255,.035);border:1px solid rgba(237,225,200,.16);box-shadow:none;--ac:var(--mustard)}
+body.alt2 .deal.rs{--ac:var(--rust)}
+body.alt2 .deal:hover{transform:translateY(-5px);background:rgba(232,169,58,.06);border-color:rgba(232,169,58,.55);box-shadow:0 0 32px rgba(232,169,58,.12)}
+body.alt2 .deal.prem{background:linear-gradient(180deg,rgba(232,169,58,.10),rgba(255,255,255,.02));border-color:rgba(232,169,58,.6)}
+body.alt2 .deal::after{display:none}
+body.alt2 .deal h4{color:var(--cream);text-shadow:none;text-transform:uppercase}
+body.alt2 .deal p{color:rgba(237,225,200,.68);opacity:1}
+body.alt2 .deal .old{color:rgba(237,225,200,.45);opacity:1}
+body.alt2 .deal .now{color:var(--mustard)}
+body.alt2 .deal .tg{border:0}
+.deal .stamp{position:absolute;top:14px;right:-8px;transform:rotate(8deg);font:400 16px 'Bangers',cursive;letter-spacing:1px;background:var(--mustard);color:#0a0a0a;padding:3px 14px;border-radius:6px;box-shadow:0 0 18px rgba(232,169,58,.45);z-index:2}
+.deal .live{display:flex;align-items:center;gap:8px;font:700 12px 'Oswald',sans-serif;letter-spacing:2px;color:var(--ac,var(--mustard));margin:-4px 0 10px}
+.deal .live i{width:9px;height:9px;border-radius:50%;background:var(--rust);animation:livep 1.4s infinite}
+@keyframes livep{0%{box-shadow:0 0 0 0 rgba(224,86,31,.7)}70%,100%{box-shadow:0 0 0 9px rgba(224,86,31,0)}}
+.deal .cd-l{font:600 11px 'Oswald',sans-serif;letter-spacing:2px;color:rgba(237,225,200,.62);margin-bottom:6px}
+.deal .cd{display:flex;gap:8px;margin-bottom:12px}
+.deal .cd div{background:rgba(0,0,0,.55);border:1px solid rgba(232,169,58,.35);border-radius:10px;padding:6px 10px;text-align:center;min-width:56px}
+.deal .cd b{display:block;font:400 24px 'Alfa Slab One',cursive;color:var(--mustard);font-variant-numeric:tabular-nums}
+.deal .cd span{font:600 10px 'Oswald',sans-serif;letter-spacing:2px;color:rgba(237,225,200,.62)}
+.deal .ticket{border:1px dashed rgba(232,169,58,.6);border-radius:12px;padding:10px 14px;margin:6px 0 4px;background:rgba(232,169,58,.05)}
+.deal .ticket .dp{justify-content:center}
+@media (prefers-reduced-motion:reduce){.deal .live i{animation:none}}
+
+/* ===== tema carvão premium: hero animado, resto do site em fundo sólido ===== */
+body.alt2{--solid:#0b0a09;--card:#171512;--card-b:#2a2620;--txt-2:#c2b8a3;--txt-3:#857c6b}
+body.alt2 main>section:not(.hero),body.alt2 main>.horizon,body.alt2 footer{position:relative;z-index:2;background-color:var(--solid)}
+body.alt2 .mani{background-image:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(232,169,58,.10),transparent 70%)}
+body.alt2 .card,body.alt2 .deal{background:var(--card);border-color:var(--card-b);box-shadow:inset 0 2px 0 var(--mustard)}
+body.alt2 .card.prem,body.alt2 .deal.prem{background:#1c1913;border-color:rgba(232,169,58,.45)}
+body.alt2 .card:hover,body.alt2 .deal:hover{background:#1d1b17;border-color:rgba(232,169,58,.6);box-shadow:inset 0 2px 0 var(--mustard)}
+body.alt2 .card::before,body.alt2 .card::after{display:none}
+body.alt2 .card p,body.alt2 .dos,body.alt2 .deal p{color:var(--txt-2)}
+body.alt2 .price .o,body.alt2 .deal .old{color:var(--txt-3)}
+body.alt2 .cat-s,body.alt2 .tier-h .s{color:#b5ab97}
+body.alt2 .menu-title,body.alt2 .visit h2 span{text-shadow:none}
+body.alt2 .tabs-wrap{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ===== cor em movimento: borda aurora nas transmissões + fio nas cores da logo ===== */
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes sp{to{--a:360deg}}
+@keyframes fl{to{background-position:-200% 0}}
+body.alt2 .deal{--card:#171512;border:2px solid transparent;box-shadow:none;background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--a),var(--c1),var(--c2),var(--c1)) border-box;animation:sp 6s linear infinite}
+body.alt2 .deal.prem{--card:#1c1913}
+body.alt2 .deal:hover,body.alt2 .deal.prem:hover{--card:#1d1b17;border-color:transparent;box-shadow:none}
+body.alt2 .deal[data-tone="0"]{--c1:#8b5cf6;--c2:#b9ff4b;--ac:#b9ff4b}
+body.alt2 .deal[data-tone="1"]{--c1:#d6336c;--c2:#5ef0ff;--ac:#5ef0ff}
+body.alt2 .deal[data-tone="2"]{--c1:#2f6fe0;--c2:#ffb347;--ac:#ffb347}
+body.alt2 .deal[data-tone="3"]{--c1:#2f9e5b;--c2:#f7e04a;--ac:#f7e04a}
+body.alt2 .deal[data-tone="4"]{--c1:#e0561f;--c2:#E8A93A;--ac:#E8A93A}
+body.alt2 .deal[data-tone="5"]{--c1:#2a8a8a;--c2:#ffd36b;--ac:#ffd36b}
+body.alt2 .deal .now{color:var(--ac)}
+body.alt2 .deal .ticket{border-color:var(--ac)}
+body.alt2 .card,body.alt2 .card:hover{box-shadow:none}
+body.alt2 .card::before,body.alt2 .card:hover::before{display:block;content:"";position:absolute;inset:auto;left:0;right:0;top:0;height:3px;transform:none;transition:none;mix-blend-mode:normal;z-index:3;pointer-events:none;background:linear-gradient(90deg,#2a8a8a,#E8A93A,#e0561f,#E8A93A,#2a8a8a);background-size:200% 100%;animation:fl 4s linear infinite}
+.fio{position:relative;z-index:3;height:2px;background:linear-gradient(90deg,transparent,#2a8a8a,#E8A93A,#e0561f,transparent);background-size:200% 100%;animation:fl 6s linear infinite}
+@media (prefers-reduced-motion:reduce){body.alt2 .deal,body.alt2 .card::before,.fio{animation:none}}
+
+/* ===== paleta mista premium: linhas na cor da marca, aurora neon nas promoções ===== */
+body.alt2{--g:linear-gradient(90deg,#2a8a8a,#E8A93A,#e0561f,#E8A93A,#2a8a8a)}
+.spb{position:fixed;left:0;right:0;top:0;z-index:3400;pointer-events:none;padding-top:env(safe-area-inset-top,0px)}
+.spb i{display:block;height:3px;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#2a8a8a,#E8A93A,#e0561f,#E8A93A,#2a8a8a);background-size:200% 100%;animation:fl 3s linear infinite}
+.tu::after{content:"";display:block;height:4px;width:min(240px,60%);margin-top:14px;border-radius:4px;background:linear-gradient(90deg,#2a8a8a,#E8A93A,#e0561f,#E8A93A,#2a8a8a);background-size:200% 100%;transform:scaleX(0);transform-origin:left;transition:transform 1s var(--ease)}
+.tu.in::after{transform:scaleX(1);animation:fl 4s linear infinite}
+.menu-title.tu::after{margin-left:auto;margin-right:auto;transform-origin:center}
+body.alt2 .card{--lc:#E8A93A}
+body.alt2 .card.t1{--lc:#e0561f}
+body.alt2 .card.t2{--lc:#36b3a8}
+body.alt2 .card.combo{--lc:#b9ff4b}
+body.alt2 .card.t1,body.alt2 .card.t2{border-left-color:var(--lc)}
+body.alt2 .card::before,body.alt2 .card:hover::before{background:linear-gradient(90deg,var(--lc),#fff3d6,var(--lc));background-size:200% 100%}
+body.alt2 .price .p{color:var(--lc)}
+body.alt2 .add,body.alt2 .add:hover{background:var(--lc);box-shadow:none}
+body.alt2 .add:hover{filter:brightness(1.12)}
+body.alt2 .deal,body.alt2 .deal:hover,body.alt2 .deal.prem:hover{box-shadow:0 22px 40px -26px var(--c2)}
+body.alt2 .cartbar{background:linear-gradient(#171512,#171512) padding-box,conic-gradient(from var(--a),#8b5cf6,#b9ff4b,#d6336c,#5ef0ff,#8b5cf6) border-box;border:2px solid transparent;color:var(--cream);animation:sp 5s linear infinite}
+body.alt2 .cartbar.pop{animation:sp 5s linear infinite,pop .45s}
+@media (prefers-reduced-motion:reduce){.spb i,.tu.in::after,body.alt2 .cartbar{animation:none}.tu::after{transition:none}}
+
+/* ===== cards de promoção: sólidos coloridos como o original + borda aurora em cada um ===== */
+body.alt2 .deal{border:3px solid transparent;background:linear-gradient(160deg,var(--b1),var(--b2)) padding-box,conic-gradient(from var(--a),var(--c1),var(--c2),var(--c1)) border-box;box-shadow:6px 6px 0 var(--ac);animation:sp 6s linear infinite}
+body.alt2 .deal.prem,body.alt2 .deal:hover,body.alt2 .deal.prem:hover{background:linear-gradient(160deg,var(--b1),var(--b2)) padding-box,conic-gradient(from var(--a),var(--c1),var(--c2),var(--c1)) border-box;border-color:transparent;box-shadow:6px 6px 0 var(--ac)}
+body.alt2 .deal:hover{transform:translateY(-6px) rotate(-.6deg)}
+body.alt2 .deal::after{display:block}
+body.alt2 .deal h4{color:var(--cream);text-shadow:3px 3px 0 var(--ink)}
+body.alt2 .deal p{color:inherit;opacity:.92}
+body.alt2 .deal .old{color:inherit;opacity:.7}
+body.alt2 .deal .tg{border:2px solid var(--ink)}
+body.alt2 .deal[data-tone="0"]{--c1:#2a8a8a;--c2:#E8A93A;--ac:#E8A93A}
+body.alt2 .deal[data-tone="1"]{--c1:#8b5cf6;--c2:#b9ff4b;--ac:#b9ff4b}
+body.alt2 .deal[data-tone="2"]{--c1:#e0561f;--c2:#ffd36b;--ac:#ffd36b}
+body.alt2 .deal[data-tone="3"]{--c1:#d6336c;--c2:#5ef0ff;--ac:#5ef0ff}
+body.alt2 .deal[data-tone="4"]{--c1:#2f6fe0;--c2:#ffb347;--ac:#ffb347}
+body.alt2 .deal[data-tone="5"]{--c1:#2f9e5b;--c2:#f7e04a;--ac:#f7e04a}
+
+/* ===== cards de promoção: interior transparente, só a borda colorida animada ===== */
+body.alt2 .deal,body.alt2 .deal.prem,body.alt2 .deal:hover,body.alt2 .deal.prem:hover{border:0;background:rgba(255,255,255,.035);box-shadow:none;animation:none}
+body.alt2 .deal:hover,body.alt2 .deal.prem:hover{background:rgba(255,255,255,.06);transform:translateY(-5px)}
+body.alt2 .deal::after{display:none}
+body.alt2 .deal::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--a),var(--c1),var(--c2),var(--c1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;animation:sp 6s linear infinite}
+body.alt2 .deal .dk{color:var(--mustard)}
+body.alt2 .deal h4{color:var(--cream);text-shadow:none}
+body.alt2 .deal p{color:rgba(237,225,200,.7);opacity:1}
+body.alt2 .deal .old{color:rgba(237,225,200,.45);opacity:1}
+body.alt2 .deal .now{color:var(--mustard)}
+body.alt2 .deal .tg{background:var(--mustard);color:#0a0a0a;border:0}
+body.alt2 .deal .go{color:var(--mustard)}
+@media (prefers-reduced-motion:reduce){body.alt2 .deal::before{animation:none}}
+/* ===== slogan "Sabor de / outro mundo" sempre em 2 linhas, em qualquer tela ===== */
+.hero-title .line{white-space:nowrap}
+.hero-title{font-size:min(calc((100vw - 40px)/8.8),158px)}
+@media (min-width:761px){.hero-title{font-size:min(calc((100vw - 40px)/8.8),17vh,158px)}}
 </style>
 <script src="https://unpkg.com/@supabase/supabase-js@2.45.0"></script>
 <script>if(!(window.supabase&&window.supabase.createClient)){document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"><\/script>');}</script>
@@ -583,7 +748,9 @@ body.navhid .tabs-wrap{top:var(--pbh,0px)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 </head>
-<body>
+<body class="alt2">
+<div class="spb" aria-hidden="true"><i id="spbI"></i></div>
+<script>try{var _t=localStorage.getItem("et_theme");if(_t==="base")document.body.className="";}catch(e){}</script>
 
 <div id="loader" aria-hidden="true">
   <div class="ld-in">
@@ -668,9 +835,10 @@ body.navhid .tabs-wrap{top:var(--pbh,0px)}
 
 <section class="mani" id="manifesto">
   <div class="orb a"></div><div class="orb b"></div>
-  <p id="mani">Do outro lado da <em>galáxia</em>, direto pra sua mesa. Pão de brioche, <em>blend de 120g</em>, mussarela derretida e cebola caramelizada. Cada burger é uma missão, e a sua começa aqui.</p>
+  <p id="mani">Do outro lado da <em>galáxia</em>, direto pra sua mesa. Pão de brioche, <em>blend de 120g</em>, mussarela derretida. Cada burger é uma missão, e a sua começa aqui.</p>
 </section>
 
+<div class="fio" aria-hidden="true"></div>
 <section class="anat" id="anatomy">
   <div class="anat-pin">
     <div class="anat-head"><span class="kick">// dissecação alienígena</span><h2>Anatomia de um burger de outro mundo</h2></div>
@@ -734,6 +902,7 @@ body.navhid .tabs-wrap{top:var(--pbh,0px)}
   </div>
 </section>
 
+<div class="fio" aria-hidden="true"></div>
 <section class="deals" id="deals" style="display:none">
   <div class="sec-h rv"><span class="kick">// sinal interceptado</span><h2>Transmissões do dia</h2></div>
   <div class="deals-row" id="dealsRow"></div>
@@ -759,6 +928,7 @@ body.navhid .tabs-wrap{top:var(--pbh,0px)}
   </div>
 </section>
 
+<div class="fio" aria-hidden="true"></div>
 <section class="visit" id="visit">
   <div class="orb a" style="top:auto;bottom:14%;right:4%"></div>
   <h2 class="rv">Onde<span>pousar</span></h2>
@@ -774,6 +944,7 @@ body.navhid .tabs-wrap{top:var(--pbh,0px)}
 </section>
 </main>
 
+<div class="fio" aria-hidden="true"></div>
 <footer>
   <img src="./logo.png" alt="ET BURGER 2077">
   <p>📍 Rua 7 de Setembro, 2528, Centro</p>
@@ -996,10 +1167,11 @@ const LY={
   lettuce:(y,h)=>{let d=`M18 ${y+6}`;for(let x=18,i=0;x<282;x+=22,i++){d+=` Q${x+11} ${i%2?y+9:y-4} ${x+22} ${y+6}`;}d+=` V${y+h} H18Z`;return `<path d="${d}" fill="#6BAA3A" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;},
   bunT:(y,h)=>`<path d="M30 ${y+h}Q30 ${y} 150 ${y}Q270 ${y} 270 ${y+h}Z" fill="#E0A04A" stroke="${INK}" stroke-width="3"/><g fill="#FFF1CF"><ellipse cx="100" cy="${y+16}" rx="6" ry="3" transform="rotate(-20 100 ${y+16})"/><ellipse cx="145" cy="${y+9}" rx="6" ry="3"/><ellipse cx="190" cy="${y+16}" rx="6" ry="3" transform="rotate(20 190 ${y+16})"/><ellipse cx="225" cy="${y+28}" rx="6" ry="3" transform="rotate(30 225 ${y+28})"/><ellipse cx="72" cy="${y+30}" rx="6" ry="3" transform="rotate(-30 72 ${y+30})"/><ellipse cx="150" cy="${y+26}" rx="6" ry="3" transform="rotate(8 150 ${y+26})"/></g>`
 };
-function burgerSVG(n){
+function burgerSVG(n,onion=n>1){
   const L=[["bunB",20]];
   for(let i=0;i<n;i++){L.push(["patty",22]);L.push(["cheese",8]);}
-  L.push(["onion",9],["tomato",9],["lettuce",12],["bunT",46]);
+  if(onion)L.push(["onion",9]);
+  L.push(["tomato",9],["lettuce",12],["bunT",46]);
   const H=L.reduce((s,l)=>s+l[1],0)+12;let y=H-4,out="";
   L.forEach(([k,h],i)=>{y-=h;out+=`<g class="ly" data-i="${i}">${LY[k](y,h)}</g>`;});
   return `<svg class="burger" viewBox="0 0 300 ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${out}</svg>`;
@@ -1014,12 +1186,12 @@ function drinkSVG(id){
 /* ================== DADOS DO CARDÁPIO ================== */
 const menu={
   classica:[
-    {id:"orbit",name:"ORBIT",price:16,desc:"Pão de brioche, blend 120g, mussarela e cebola caramelizada",tag:"A porta de entrada da galáxia"},
-    {id:"roswell",name:"ROSWELL",price:22,desc:"Pão de brioche, blend 120g, mussarela, presunto, alface, tomate, maionese e cebola caramelizada"},
-    {id:"area51",name:"ÁREA 51",price:24,desc:"Pão de brioche, blend 120g, mussarela, presunto, ovo, alface, tomate, maionese e cebola caramelizada"},
-    {id:"dogzilla",name:"DOGZILLA",price:26,desc:"Pão de brioche, blend 120g, mussarela, presunto, salsicha, ovo, alface, tomate, maionese e cebola caramelizada"},
-    {id:"hangar18",name:"HANGAR 18",price:28,desc:"Pão de brioche, blend 120g, mussarela, presunto, calabresa fatiada, ovo, alface, tomate, maionese e cebola caramelizada"},
-    {id:"voyager",name:"VOYAGER",price:30,desc:"Pão de brioche, blend 120g, mussarela, presunto, bacon crocante, ovo, alface, tomate, maionese e cebola caramelizada"},
+    {id:"orbit",name:"ORBIT",price:16,desc:"Pão de brioche, blend 120g e mussarela",tag:"A porta de entrada da galáxia"},
+    {id:"roswell",name:"ROSWELL",price:22,desc:"Pão de brioche, blend 120g, mussarela, presunto, alface, tomate e maionese"},
+    {id:"area51",name:"ÁREA 51",price:24,desc:"Pão de brioche, blend 120g, mussarela, presunto, ovo, alface, tomate e maionese"},
+    {id:"dogzilla",name:"DOGZILLA",price:26,desc:"Pão de brioche, blend 120g, mussarela, presunto, salsicha, ovo, alface, tomate e maionese"},
+    {id:"hangar18",name:"HANGAR 18",price:28,desc:"Pão de brioche, blend 120g, mussarela, presunto, calabresa fatiada, ovo, alface, tomate e maionese"},
+    {id:"voyager",name:"VOYAGER",price:30,desc:"Pão de brioche, blend 120g, mussarela, presunto, bacon crocante, ovo, alface, tomate e maionese"},
     {id:"cyberpunk",name:"CYBERPUNK",price:36,desc:"Pão de brioche, blend 120g, mussarela, presunto, calabresa fatiada, salsicha, bacon crocante, ovo, alface, tomate, maionese e cebola caramelizada",tag:"Acesso total liberado"},
     {id:"darkside",name:"DARKSIDE",price:36,desc:"Pão de brioche, 2x blend 120g, mussarela em dobro, presunto, alface, tomate, maionese e cebola caramelizada",badge:"2X BLEND"},
     {id:"parallax",name:"PARALLAX",price:38,desc:"Pão de brioche, 2x blend 120g, mussarela em dobro, presunto, ovo, alface, tomate, maionese e cebola caramelizada",badge:"2X BLEND"},
@@ -1885,7 +2057,7 @@ function burgerCard(it,n,tier){
   const ep=effectivePrice(it),star=mostOrdered().includes(it.id);
   return`<article class="card${tier?" t"+tier:""}${(it.premium||it.seal)?" prem":""}${ep.pct?" promo":""}">
     ${(it.seal||it.premium)?`<span class="ribbon">${esc(it.seal||"★ PREMIUM")}</span>`:""}
-    <div class="card-art">${burgerSVG(tier+1)}</div>
+    <div class="card-art">${burgerSVG(tier+1,/cebola/i.test(it.desc))}</div>
     <div class="card-body">
       <div class="dos">ARQUIVO #${pad2(n)} · BLEND ${"●".repeat(tier+1)}${star?" · <b>⭐ MAIS PEDIDO</b>":""}</div>
       <h3>${esc(it.name)}${it.badge?`<span class="bdg">${esc(it.badge)}</span>`:""}</h3>
@@ -1982,19 +2154,30 @@ function renderTierFrom(){
 }
 function renderDeals(){
   const cards=[],t=todaySched();
-  if(vis.combo)t.combos.filter(k=>COMBOS[k]&&comboActive(k)&&comboPromoFor(k)>0).forEach(k=>{const p=comboPrice(k);cards.push({kick:"🔥 COMBO DO DIA",title:COMBOS[k].label,desc:comboDesc(k),old:p.subtotal,now:p.discounted,pct:p.pct,go:"combos"});});
-  if(vis.promos)promoBurgers().forEach(it=>{const ep=effectivePrice(it);cards.push({kick:"🍔 PROMOÇÃO DO DIA",title:it.name,desc:it.desc,old:ep.old,now:ep.price,pct:ep.pct,go:"classica"});});
-  bundlePromos.filter(bundleLive).forEach(b=>cards.push({kick:"🛍️ LEVE MAIS, PAGUE MENOS",title:b.name||bundleText(b),desc:bundleText(b),now:b.mode==="price"?Number(b.value):0,go:"classica"}));
-  giftPromos.filter(giftLive).forEach(g=>cards.push({kick:"🎁 LEVE E GANHE",title:g.name||"Brinde da casa",desc:giftText(g),go:"classica"}));
+  if(vis.combo)t.combos.filter(k=>COMBOS[k]&&comboActive(k)&&comboPromoFor(k)>0).forEach(k=>{const p=comboPrice(k);cards.push({kick:"🔥 COMBO DO DIA",title:COMBOS[k].label,desc:comboDesc(k),old:p.subtotal,now:p.discounted,pct:p.pct,go:"combos",today:1,prem:1});});
+  if(vis.promos)promoBurgers().forEach(it=>{const ep=effectivePrice(it);const cp=liveCampaign("burger",it.id);cards.push({kick:"🍔 PROMOÇÃO DO DIA",title:it.name,desc:it.desc,old:ep.old,now:ep.price,pct:ep.pct,go:"classica",end:cp&&cp.endAt?new Date(cp.endAt).getTime():0,today:cp&&cp.endAt?0:1});});
+  bundlePromos.filter(bundleLive).forEach(b=>cards.push({kick:"🛍️ LEVE MAIS, PAGUE MENOS",title:b.name||bundleText(b),desc:bundleText(b),now:b.mode==="price"?Number(b.value):0,go:"classica",tk:1,end:b.endAt?new Date(b.endAt).getTime():0}));
+  giftPromos.filter(giftLive).forEach(g=>cards.push({kick:"🎁 LEVE E GANHE",title:g.name||"Brinde da casa",desc:giftText(g),go:"classica",tk:1,rs:1,tag:"BRINDE GRÁTIS",end:g.endAt?new Date(g.endAt).getTime():0}));
   if(vis.best){
     const av=allBurgers().filter(i=>!isSoldOut(i.id)),best=(featured!=="auto"&&av.find(i=>i.id===featured))||av.find(i=>i.id==="roswell")||av[0];
-    if(best){const ep=effectivePrice(best);cards.push({kick:"⭐ O MAIS PEDIDO",title:best.name,desc:best.desc,old:ep.pct?ep.old:0,now:ep.price,pct:ep.pct,go:"classica"});}
+    if(best){const ep=effectivePrice(best);cards.push({kick:"⭐ O MAIS PEDIDO",title:best.name,desc:best.desc,old:ep.pct?ep.old:0,now:ep.price,pct:ep.pct,go:"classica",prem:1,star:1});}
   }
   const sec=$("#deals");
-  $("#dealsRow").innerHTML=cards.map((c,i)=>`<article class="deal" data-tone="${i%6}" data-go="${c.go}"><div class="dk">${c.kick}</div><h4>${esc(c.title)}</h4><p>${esc(c.desc)}</p><div class="dp">${c.old?`<span class="old">${fmt(c.old)}</span>`:""}<span class="now">${fmt(c.now||0)}</span>${c.pct?`<span class="tg">${c.pct}% OFF · economize ${fmt(c.old-c.now)}</span>`:""}</div>${c.now?"":""}<span class="go">Ver no cardápio →</span></article>`).join("").replace(/<span class="now">R\$ 0,00<\/span>/g,"");
+  $("#dealsRow").innerHTML=cards.map((c,i)=>`<article class="deal" data-tone="${i%6}" data-go="${c.go}"><div class="dk">${c.kick}</div><h4>${esc(c.title)}</h4><p>${esc(c.desc)}</p><div class="dp">${c.old?`<span class="old">${fmt(c.old)}</span>`:""}<span class="now">${fmt(c.now||0)}</span>${c.pct?`<span class="tg">${c.pct}% OFF · economize ${fmt(c.old-c.now)}</span>`:""}</div><span class="go">Ver no cardápio →</span></article>`).join("").replace(/<span class="now">R\$ 0,00<\/span>/g,"");
   sec.style.display=cards.length?"":"none";
   $("#heroDeals").style.display=cards.length?"":"none";
 }
+function tickDeals(){
+  const els=document.querySelectorAll(".cd[data-end]");let over=false;
+  els.forEach(el=>{
+    const ms=Number(el.dataset.end)-Date.now();if(ms<=0){over=true;return;}
+    const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),sc=Math.floor(ms%6e4/1e3),p=n=>String(n).padStart(2,"0");
+    const u=d>=1?[[d,"DIAS"],[h,"HORAS"],[m,"MIN"]]:[[h,"HORAS"],[m,"MIN"],[sc,"SEG"]];
+    el.innerHTML=u.map(x=>`<div><b>${p(x[0])}</b><span>${x[1]}</span></div>`).join("");
+  });
+  if(over)renderDeals();
+}
+setInterval(tickDeals,1000);
 function renderAll(quiet){
   try{renderMenu(quiet);renderDeals();renderPromo();renderTierFrom();$$("[data-fee]").forEach(e=>e.textContent=feeText());updateCartUI();}
   catch(e){console.error("Erro ao renderizar",e);}
@@ -2064,22 +2247,32 @@ $$("[data-go]").forEach(b=>{if(b.closest("#dealsRow"))return;b.addEventListener(
 document.addEventListener("click",e=>{const a=e.target.closest("[data-scroll]");if(!a)return;e.preventDefault();scrollToEl($(a.dataset.scroll),0);});
 
 /* ================== EASTER EGG: tema alternativo (3 toques na logo) ================== */
-const pal={a:"#E8A93A",b:"#EDE1C8"};
-function setAlt(on,fx){
-  document.body.classList.toggle("alt",on);
-  pal.a=on?"#fcee09":"#E8A93A";pal.b=on?"#bff9ff":"#EDE1C8";
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",on?"#07070d":"#0A1420");
-  try{localStorage.setItem("et_alt",on?"1":"0");}catch(e){}
-  if(fx&&!RM){const f=$("#altFx");f.classList.remove("run");void f.offsetWidth;f.classList.add("run");}
-  if(fx){toast(on?"⚡ NIGHT CITY: modo neon ligado":"🛸 De volta à órbita");try{navigator.vibrate&&navigator.vibrate(on?[30,40,60]:40);}catch(e){}}
+const pal={a:"#E8A93A",b:"#dfe6f2"};
+/* 2 temas, trocam a cada 3 toques na logo: gold (preto e mostarda, padrão) <-> base (clássico, creme) */
+const THEMES={
+  gold:{cls:"alt2",a:"#E8A93A",b:"#dfe6f2",meta:"#000000",msg:"🌌 Modo espaço profundo ligado",vib:[30,40,60]},
+  base:{cls:"",a:"#E8A93A",b:"#EDE1C8",meta:"#0A1420",msg:"🛸 De volta à órbita",vib:40}
+};
+const THEME_NEXT={base:"gold",gold:"base"};
+let curTheme="gold";
+function setTheme(name,fx){
+  if(!THEMES[name])name="gold";
+  const T=THEMES[name];curTheme=name;
+  document.body.classList.remove("alt","alt2");if(T.cls)document.body.classList.add(T.cls);
+  pal.a=T.a;pal.b=T.b;
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",T.meta);
+  try{localStorage.setItem("et_theme",name);}catch(e){}
+  if(fx)document.body.dataset.tsw="1";
+  if(fx&&!RM){const f=$("#altFx");f.className="alt-fx f-"+name;void f.offsetWidth;f.classList.add("run");}
+  if(fx){toast(T.msg);try{navigator.vibrate&&navigator.vibrate(T.vib);}catch(e){}}
 }
 function setupAlt(){
-  let on=false;try{on=localStorage.getItem("et_alt")==="1";}catch(e){}
-  if(on)setAlt(true,false);
+  let t="gold";try{t=localStorage.getItem("et_theme")||"gold";}catch(e){}
+  setTheme(t,false);
   let taps=0,tt=null;
   $$(".nav-logo img,#heroLogo,footer img").forEach(el=>el.addEventListener("click",()=>{
     taps++;clearTimeout(tt);tt=setTimeout(()=>{taps=0;},850);
-    if(taps>=3){taps=0;setAlt(!document.body.classList.contains("alt"),true);}
+    if(taps>=3){taps=0;setTheme(THEME_NEXT[curTheme],true);}
   }));
 }
 
@@ -2252,7 +2445,7 @@ function finishLoader(){
     const found=k=>{if(f[k])return;f[k]=1;try{localStorage.setItem("et_secrets",JSON.stringify(f));}catch(e){}
       const n=K.filter(x=>f[x]).length;setTimeout(()=>toast(n>=4?"🛸 Todos os segredos encontrados! Você é da tripulação.":"👽 Segredo "+n+"/4 encontrado"),900);};
     const add=(cls,html,ms,st)=>{const d=document.createElement("div");d.className=cls;if(html)d.innerHTML=html;if(st)d.style.cssText=st;document.body.appendChild(d);setTimeout(()=>d.remove(),ms);return d;};
-    new MutationObserver(()=>{if(document.body.classList.contains("alt"))found("neon");}).observe(document.body,{attributes:true,attributeFilter:["class"]});
+    new MutationObserver(()=>{if(document.body.dataset.tsw==="1")found("neon");}).observe(document.body,{attributes:true,attributeFilter:["class"]});
     const rainFx=()=>{for(let n=0;n<22;n++){const d=document.createElement("div");d.className="rain";d.textContent="🍔";d.style.cssText="position:fixed;top:-40px;left:"+Math.random()*96+"vw;font-size:28px;z-index:3200;pointer-events:none;animation:none";document.body.appendChild(d);
         if(d.animate)d.animate([{transform:"translateY(0) rotate(0deg)"},{transform:"translateY(112vh) rotate(360deg)"}],{duration:2200+Math.random()*1200,delay:Math.random()*1200,easing:"linear",fill:"forwards"});setTimeout(()=>d.remove(),5200);}};
     const flyFx=()=>{const d=add("flyby","",4200,"position:fixed;top:18vh;left:-220px;width:180px;z-index:3200;pointer-events:none;animation:none");d.innerHTML=NAVE;const v=d.firstChild;if(v&&v.style)v.style.width="100%";
@@ -2282,6 +2475,17 @@ function finishLoader(){
       setTimeout(star,25000+Math.random()*20000);};setTimeout(star,12000);
       addEventListener("pointerdown",e=>{add("ping","",650,"left:"+e.clientX+"px;top:"+e.clientY+"px");});}
   })();
+})();
+</script>
+<script>
+(function(){
+var bar=document.getElementById("spbI");
+function sc(){var h=document.documentElement.scrollHeight-innerHeight;bar.style.transform="scaleX("+(h>0?Math.min(1,Math.max(0,scrollY/h)):0)+")";}
+addEventListener("scroll",sc,{passive:true});addEventListener("resize",sc);sc();
+var t=document.querySelectorAll(".sec-h h2,.menu-title,.anat-head h2");
+t.forEach(function(e){e.classList.add("tu");});
+if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target);}});},{threshold:.4});t.forEach(function(e){io.observe(e);});}
+else t.forEach(function(e){e.classList.add("in");});
 })();
 </script>
 </body>
