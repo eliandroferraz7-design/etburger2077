@@ -1070,6 +1070,14 @@ img,svg,video,canvas{max-width:100%}
     <div class="settings-intro"><h2>⚙️ Configurações da operação</h2><p>Controles da loja em um só lugar. As alterações são salvas no Supabase.</p></div>
 
     <section class="settings-section">
+      <h3>🎨 Tema do site</h3>
+      <label for="siteTheme">Visual que os clientes veem</label>
+      <select id="siteTheme"><option value="base">Creme (original)</option><option value="neon">Verde neon</option><option value="gold">Dourado</option><option value="premium">Premium preto e dourado</option></select>
+      <button type="button" class="save-btn" id="siteThemeSave">💾 Salvar tema</button>
+      <div class="save-msg" id="siteThemeMsg"></div>
+    </section>
+
+    <section class="settings-section">
       <h3>🛸 Funcionamento da loja</h3>
       <div id="storeStatus" class="store-status">⏳ Carregando status da loja...</div>
       <div id="manualBanner" class="store-status open" style="display:none;margin-top:8px"><span id="manualBannerT"></span> <button type="button" id="manualBannerClose" class="save-btn danger" style="margin-top:8px">Fechar agora</button></div>
@@ -2905,6 +2913,23 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     try{const {data,error}=await supabaseClient.from("settings").select("value").eq("key","promo_campaigns").maybeSingle();if(!error&&data&&Array.isArray(data.value))promoCampaigns=data.value;}
     catch(e){console.warn("Campanhas indisponíveis",e);}
     renderCampaigns();updateCampaignPreview();
+  })();
+
+  // ======= TEMA DO SITE (settings.site_theme) =======
+  (function(){
+    const sel = document.getElementById("siteTheme"), btn = document.getElementById("siteThemeSave"), msg = document.getElementById("siteThemeMsg");
+    async function load(){
+      const { data } = await supabaseClient.from("settings").select("value").eq("key", "site_theme").maybeSingle();
+      if (data && typeof data.value === "string") sel.value = data.value;
+    }
+    load(); document.querySelector('[data-tab="settings"]')?.addEventListener("click", load);
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      const { error } = await supabaseClient.from("settings").upsert({ key: "site_theme", value: sel.value, updated_at: new Date().toISOString() }, { onConflict: "key" });
+      btn.disabled = false;
+      msg.textContent = error ? "Erro ao salvar: " + error.message : "✅ Tema salvo!";
+      msg.className = "save-msg " + (error ? "bad" : "ok");
+    });
   })();
 
   // ======= LEVE E GANHE (brindes) =======

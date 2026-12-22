@@ -733,6 +733,8 @@ body.alt2 .deal .go{color:var(--mustard)}
 .hero-title .line{white-space:nowrap}
 .hero-title{font-size:min(calc((100vw - 40px)/8.8),158px)}
 @media (min-width:761px){.hero-title{font-size:min(calc((100vw - 40px)/8.8),17vh,158px)}}
+/* tema Premium (preto e dourado) */
+body.alt2.premium{background:#0b0a08!important}body.alt2.premium .card,body.alt2.premium .card.t1,body.alt2.premium .card.t2{background:linear-gradient(180deg,#15120d,#0e0c09)!important;border:1px solid #8a7140!important;outline:1px solid #3a301c!important;outline-offset:-7px;padding-bottom:22px!important;text-align:center}body.alt2.premium .card .card-art{background:radial-gradient(ellipse at 50% 75%,rgba(197,164,103,.16),transparent 65%)!important;border:0!important;min-height:135px!important}body.alt2.premium .card .dos{display:none!important}body.alt2.premium .card h3{color:#e2c78d!important;text-transform:uppercase;font-size:23px!important;letter-spacing:.14em!important;justify-content:center}body.alt2.premium .card h3::after{content:'';display:block;width:42px;height:1px;background:#8a7140;margin:10px auto;flex-basis:100%}body.alt2.premium .card h3{flex-wrap:wrap}body.alt2.premium .card p{color:#b9ae98!important;line-height:1.7!important;padding:0 8px}body.alt2.premium .card .card-foot{flex-direction:column;justify-content:center!important;gap:12px}body.alt2.premium .card .price .p{color:#f4ead3!important;font-size:27px!important}body.alt2.premium .card .add{background:transparent!important;color:#e2c78d!important;border:1px solid #c5a467!important;border-radius:1px!important;box-shadow:none!important;text-transform:uppercase;letter-spacing:.18em;font-size:12px!important;padding:12px 30px!important}body.alt2.premium .grid{gap:28px!important}body.alt2.premium .tier h3,body.alt2.premium .tier h2,body.alt2.premium .tier h4{color:#e2c78d!important;text-transform:uppercase;letter-spacing:.3em!important}body.alt2.premium .card::before,body.alt2.premium .tg2,body.alt2.premium .bdg{display:none!important}body.alt2.premium .card h3{font-family:"Lora","EB Garamond",Georgia,serif!important;font-weight:500!important;text-shadow:none!important}body.alt2.premium .card{box-shadow:none!important}
 </style>
 <script src="https://unpkg.com/@supabase/supabase-js@2.45.0"></script>
 <script>if(!(window.supabase&&window.supabase.createClient)){document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"><\/script>');}</script>
@@ -740,7 +742,7 @@ body.alt2 .deal .go{color:var(--mustard)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 </head>
-<body class="alt2">
+<body>
 <div class="spb" aria-hidden="true"><i id="spbI"></i></div>
 <script>try{var _t=localStorage.getItem("et_theme");if(_t==="base")document.body.className="";}catch(e){}</script>
 
@@ -1316,7 +1318,7 @@ const PIX_KEYS={
   email:{key:"eliandroferraz7@gmail.com",label:"e-mail",show:"eliandroferraz7@gmail.com",holder:"Eliandro Pardauil Ferraz"}
 };
 let pixActive="cpf",pixShowKey=false;
-const SETTING_KEYS=["featured_burger","spotlight_visibility","store_override","store_schedule","store_open","promos","custom_menu","promo_campaigns","gift_promos","bundle_promos","delivery_fee","delivery_fee_late","delivery_late_from","addons_enabled","pix_config"];
+const SETTING_KEYS=["featured_burger","spotlight_visibility","store_override","store_schedule","store_open","promos","custom_menu","promo_campaigns","gift_promos","bundle_promos","delivery_fee","delivery_fee_late","delivery_late_from","addons_enabled","pix_config","site_theme"];
 function applyCustomMenu(v){
   v=v||{};
   const list=(Array.isArray(v.burgers)?v.burgers:[]).filter(b=>b&&b.id&&b.name&&Number(b.price)>0&&!BUILTIN.has(String(b.id)));
@@ -1357,6 +1359,7 @@ async function loadRemote(){
       if(S.pix_config&&typeof S.pix_config==="object"){pixActive=PIX_KEYS[S.pix_config.active]?S.pix_config.active:"cpf";pixShowKey=S.pix_config.showKey===true;}
       pixRefresh();
       if(S.promos)promos=normPromos(S.promos);
+      const tema=typeof S.site_theme==="string"&&THEMES[S.site_theme]?S.site_theme:"base";if(tema!==curTheme)setTheme(tema,false);
       promoCampaigns=Array.isArray(S.promo_campaigns)?S.promo_campaigns:[];
       giftPromos=Array.isArray(S.gift_promos)?S.gift_promos:[];
       bundlePromos=Array.isArray(S.bundle_promos)?S.bundle_promos:[];
@@ -2256,29 +2259,27 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-scroll]");
 const pal={a:"#E8A93A",b:"#dfe6f2"};
 /* 2 temas, trocam a cada 3 toques na logo: gold (preto e mostarda, padrão) <-> base (clássico, creme) */
 const THEMES={
-  gold:{cls:"alt2",a:"#E8A93A",b:"#dfe6f2",meta:"#000000",msg:"🌌 Modo espaço profundo ligado",vib:[30,40,60]},
-  base:{cls:"",a:"#E8A93A",b:"#EDE1C8",meta:"#0A1420",msg:"🛸 De volta à órbita",vib:40}
+  base:{cls:"",a:"#E8A93A",b:"#EDE1C8",meta:"#0A1420"},
+  neon:{cls:"alt",a:"#b6ff3b",b:"#7c5cff",meta:"#000000"},
+  gold:{cls:"alt2",a:"#E8A93A",b:"#dfe6f2",meta:"#000000"},
+  premium:{cls:"alt2 premium",a:"#c5a467",b:"#f4ead3",meta:"#0b0a08"}
 };
-const THEME_NEXT={base:"gold",gold:"base"};
-let curTheme="gold";
+let curTheme="base";
 function setTheme(name,fx){
-  if(!THEMES[name])name="gold";
+  if(!THEMES[name])name="base";
   const T=THEMES[name];curTheme=name;
-  document.body.classList.remove("alt","alt2");if(T.cls)document.body.classList.add(T.cls);
+  document.body.classList.remove("alt","alt2","premium");if(T.cls)document.body.classList.add(...T.cls.split(" "));
   pal.a=T.a;pal.b=T.b;
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",T.meta);
-  try{localStorage.setItem("et_theme",name);}catch(e){}
-  if(fx)document.body.dataset.tsw="1";
-  if(fx&&!RM){const f=$("#altFx");f.className="alt-fx f-"+name;void f.offsetWidth;f.classList.add("run");}
-  if(fx){toast(T.msg);try{navigator.vibrate&&navigator.vibrate(T.vib);}catch(e){}}
+  try{localStorage.setItem("et_site_theme",name);}catch(e){}
 }
 function setupAlt(){
-  let t="gold";try{t=localStorage.getItem("et_theme")||"gold";}catch(e){}
+  let t="base";try{t=localStorage.getItem("et_site_theme")||"base";}catch(e){}
   setTheme(t,false);
   let taps=0,tt=null;
   $$(".nav-logo img,#heroLogo,footer img").forEach(el=>el.addEventListener("click",()=>{
     taps++;clearTimeout(tt);tt=setTimeout(()=>{taps=0;},850);
-    if(taps>=3){taps=0;setTheme(THEME_NEXT[curTheme],true);}
+    if(taps>=3){taps=0;document.body.dataset.tsw="1";document.body.classList.toggle("segredo");} /* conta como segredo; o tema vem do painel */
   }));
 }
 
