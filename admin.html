@@ -754,7 +754,7 @@ img,svg,video,canvas{max-width:100%}
 
     <section class="promo-box">
       <h3 id="cpFormTitle">➕ Novo cupom</h3>
-      <div class="hint">O cliente digita o código na hora de fechar o pedido. Por padrão o cupom <b>não soma</b> com a promoção do dia: vale o que der mais desconto. Marque “soma com a promoção” se quiser os dois.</div>
+      <div class="hint">O cliente digita o código na hora de fechar o pedido. <b>Só vale uma promoção por pedido</b> (promoção do dia, combo, Leve 2/3/4, brinde ou cupom): a que der mais desconto.</div>
       <div class="cost-form">
         <div><label for="cpCode">Código</label><input id="cpCode" maxlength="24" autocapitalize="characters" autocomplete="off" placeholder="Ex.: ABDUZIDO10"></div>
         <div><label for="cpType">Tipo</label><select id="cpType"><option value="percent">Percentual (%)</option><option value="fixed">Valor fixo (R$)</option><option value="free_delivery">Entrega grátis</option></select></div>
@@ -765,7 +765,7 @@ img,svg,video,canvas{max-width:100%}
         <div><label for="cpFrom">Começa em (opcional)</label><input id="cpFrom" type="datetime-local"></div>
         <div><label for="cpUntil">Termina em (opcional)</label><input id="cpUntil" type="datetime-local"></div>
         <div class="wide"><label class="check-row" style="margin-top:0"><input id="cpFirst" type="checkbox"> 🚀 Só para o primeiro pedido (o cliente precisa informar o WhatsApp)</label></div>
-        <div class="wide"><label class="check-row" style="margin-top:0"><input id="cpStack" type="checkbox"> ➕ Soma com a promoção do dia</label></div>
+        <input id="cpStack" type="checkbox" hidden>
         <div class="wide"><label class="check-row" style="margin-top:0"><input id="cpActiveChk" type="checkbox" checked> ✅ Cupom ativo</label></div>
       </div>
       <div class="btn-row" style="display:flex;gap:10px;flex-wrap:wrap">

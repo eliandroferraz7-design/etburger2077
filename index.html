@@ -1493,6 +1493,11 @@ function giftUnits(g){
   return n;
 }
 function giftStatus(){
+  const t=orderTotals();
+  if(t.kind==="gift")return[t.giftWin];
+  return t.kind?[]:giftRaw(); /* sem promoção ativa: mostra quanto falta para o brinde */
+}
+function giftRaw(){
   return giftPromos.filter(giftLive).map(g=>{
     const need=Math.max(1,Math.floor(Number(g.buyQty))),per=Math.max(1,Math.floor(Number(g.giftQty))),units=giftUnits(g);
     const sets=units>=need?(g.repeat?Math.floor(units/need):1):0;
@@ -1531,14 +1536,16 @@ function bundleText(b){
 function bundleMatches(b,u){const t=b.target;return !t||t==="any"||(/^tier:[012]$/.test(t)?tierOf(u.item)===Number(t.slice(5)):t===u.item.id);}
 /* Só entram burgers avulsos, sem promoção do dia (para não somar descontos). Fixo: os mais baratos formam o conjunto. */
 function bundleStatus(){
+  const t=orderTotals();return t.kind==="bundle"?[t.bundleWin]:[];
+}
+function bundleRaw(){
   const live=bundlePromos.filter(bundleLive);if(!live.length)return[];
   const ids=allBurgers();let pool=[];
   cartItems().forEach(i=>{
     if(i.comboKey||!Array.isArray(i.parts)||i.parts.length!==1)return;
     const item=ids.find(b=>b.id===i.parts[0]);if(!item)return;
     if(i.addons&&i.addons.length)return;
-    if((i.full||i.price)>i.price)return;
-    for(let k=0;k<i.qty;k++)pool.push({item,price:i.price});
+    for(let k=0;k<i.qty;k++)pool.push({item,price:i.full||i.price});
   });
   return live.slice().sort((a,b)=>Number(b.qty)-Number(a.qty)).map(b=>{
     const need=Math.floor(Number(b.qty)),repeat=b.repeat!==false;
@@ -1558,6 +1565,8 @@ function bundleStatus(){
 const bundleTotal=()=>Math.round(bundleStatus().reduce((a,s)=>a+s.disc,0)*100)/100;
 const bundleNames=()=>bundleStatus().filter(s=>s.disc>0).map(s=>(s.sets>1?s.sets+"× ":"")+(s.b.name||bundleText(s.b))).join(" + ");
 function bundleDrawerHtml(){
+  const t=orderTotals();
+  if(t.lost>0)return`<div class="dg hint"><span>ℹ️</span><div>Só vale uma promoção por pedido. Valendo a de maior desconto; os demais itens voltam ao preço normal (+${fmt(t.lost)}).</div></div>`;
   let h="";
   bundleStatus().forEach(s=>{
     if(s.disc>0)h+=`<div class="dg on"><span>🛍️</span><div><b>Promoção aplicada!</b><br>${esc(s.b.name||bundleText(s.b))} — você economiza <b>${fmt(s.disc)}</b><small>${esc(bundleText(s.b))}</small></div></div>`;
@@ -1573,27 +1582,32 @@ const cartQty=()=>cartItems().reduce((s,i)=>s+i.qty,0);
 const subtotal=()=>cartItems().reduce((s,i)=>s+i.qty*i.price,0);
 const fullSubtotal=()=>cartItems().reduce((s,i)=>s+i.qty*(i.full||i.price),0);
 const curFee=()=>$("#deliveryType").value==="delivery"?feeNow():0;
-function couponCalc(sub,del){
-  const r={items:0,delivery:0,valid:false,note:""},c=appliedCoupon;
-  if(!c||sub<=0)return r;
-  if(c.type==="free_delivery"){
-    if(sub<c.min_order){r.note="Pedido mínimo de "+fmt(c.min_order)+" para este cupom.";return r;}
-    if(del<=0){r.note="Esse cupom vale só para delivery.";return r;}
-    r.delivery=del;r.valid=true;return r;
-  }
-  const full=fullSubtotal(),promoSave=Math.max(0,full-sub),stacks=c.stack||promoSave<=0,base=stacks?sub:full;
-  if(base<c.min_order){r.note="Pedido mínimo de "+fmt(c.min_order)+" para este cupom.";return r;}
-  const d=c.type==="percent"?Math.round(base*Math.min(100,c.value))/100:Math.min(c.value,base);
-  const extra=stacks?d:d-promoSave;
-  if(extra<=.004){r.note="A promoção do dia já dá um desconto maior que o cupom, então ela vale.";r.promoWins=true;return r;}
-  r.items=Math.min(Math.round(extra*100)/100,sub);r.valid=true;
-  if(!stacks)r.note="O cupom rendeu mais que a promoção do dia, então ele vale no lugar dela.";
-  return r;
-}
+/* Só uma promoção por pedido: vale a que der mais desconto
+   (promoção do dia, combo, Leve 2/3/4, brinde ou cupom) */
 function orderTotals(){
-  const sub=subtotal(),del=curFee(),bundle=Math.min(bundleTotal(),sub),c=couponCalc(sub-bundle,del);
-  const discount=Math.round((c.items+c.delivery)*100)/100;
-  return{sub,del,late:isLateNow(),bundle,discount,itemsDiscount:c.items,deliveryDiscount:c.delivery,total:Math.max(0,Math.round((sub-bundle+del-discount)*100)/100),note:c.note,valid:c.valid,promoWins:!!c.promoWins,coupon:c.valid?appliedCoupon:null};
+  const del=curFee(),full=fullSubtotal(),c=appliedCoupon;
+  let dia=0,combo=0;
+  cartItems().forEach(i=>{const e=i.qty*Math.max(0,(i.full||i.price)-i.price);if(i.comboKey)combo+=e;else dia+=e;});
+  const top=(list,val)=>list.reduce((m,x)=>!m||val(x)>val(m)?x:m,null);
+  const gPrice=x=>x.qty*(Number((getItem(x.g.gift)||{}).price)||0);
+  const bundleWin=top(bundleRaw().filter(x=>x.disc>0),x=>x.disc),giftWin=top(giftRaw().filter(x=>x.qty>0),gPrice);
+  let cp=0,note="";
+  if(c&&full>0){
+    if(full<c.min_order)note="Pedido mínimo de "+fmt(c.min_order)+" para este cupom.";
+    else if(c.type==="free_delivery"){cp=del;if(del<=0)note="Esse cupom vale só para delivery.";}
+    else cp=c.type==="percent"?Math.round(full*Math.min(100,c.value))/100:Math.min(c.value,full);
+  }
+  let kind="",best=0;
+  [["dia",dia],["combo",combo],["bundle",bundleWin?bundleWin.disc:0],["gift",giftWin?gPrice(giftWin):0],["cupom",cp]]
+    .forEach(([k,v])=>{if(v>best+.004){kind=k;best=v;}});
+  const lost=Math.round((dia+combo-(kind==="dia"?dia:kind==="combo"?combo:0))*100)/100;
+  const sub=Math.round((subtotal()+lost)*100)/100;
+  const bundle=kind==="bundle"?Math.min(bundleWin.disc,sub):0;
+  const valid=kind==="cupom",promoWins=!!c&&cp>0&&!valid;
+  if(promoWins)note="Outra promoção dá mais desconto que o cupom, e só vale uma por pedido.";
+  const itemsDiscount=valid&&c.type!=="free_delivery"?cp:0,deliveryDiscount=valid&&c.type==="free_delivery"?cp:0;
+  const discount=Math.round((itemsDiscount+deliveryDiscount)*100)/100;
+  return{sub,del,late:isLateNow(),kind,lost,bundle,bundleWin,giftWin,discount,itemsDiscount,deliveryDiscount,total:Math.max(0,Math.round((sub-bundle+del-discount)*100)/100),note,valid,promoWins,coupon:valid?c:null};
 }
 function setCpMsg(t,k){const el=$("#couponMsg");el.textContent=t||"";el.className="cpmsg"+(k?" "+k:"");}
 async function applyCoupon(){
@@ -1808,6 +1822,7 @@ function buildMessage(){
   });
   giftLines().forEach(g=>L.push(`🎁 ${g.qty}x ${g.name} — BRINDE (${g.promo})`));
   L.push("",`Subtotal: ${fmt(t.sub)}`);
+  if(t.lost>0)L.push(`ℹ️ Só uma promoção por pedido: +${fmt(t.lost)} (preço normal nos demais)`);
   if(t.bundle>0)L.push(`🛍️ Promo ${bundleNames()}: -${fmt(t.bundle)}`);
   if(t.itemsDiscount>0)L.push(`🎟️ Cupom ${t.coupon.code}: -${fmt(t.itemsDiscount)}`);
   if(type==="delivery")L.push(t.deliveryDiscount>0?`Entrega: Grátis 🎟️ (cupom ${t.coupon.code})`:`Entrega: ${fmt(t.del)}${t.late&&deliveryFeeLate!==deliveryFee?" (taxa madrugada 🌙)":""}`);
